@@ -1,0 +1,345 @@
+{
+  "timestamp_utc": "2026-12-08T14:12:20Z",
+  "target": "QNX 8.0.0 x86_64 (QEMU-KVM 2 vCPU, 1 GB RAM)",
+  "experiment_a_rtaeval": {
+    "LATCHING": {
+      "samples": 393,
+      "ac_utilization_pct": 5.2,
+      "stream_ai_nominal_pct": 5.3,
+      "stream_guarded_blend_pct": 0.0,
+      "stream_failsafe_pct": 94.7,
+      "max_jerk_mps3": 507.5,
+      "collisions": 0,
+      "min_d_m": 2.5,
+      "min_h_cbf_m": 0.0,
+      "ai_restarts_delta": 1,
+      "watchdog_respawn_ms": 0.7,
+      "reverse_switch_after_slow_ms": null,
+      "reverse_switch_after_kill_ms": null,
+      "recovered_to_ai_after_kill": false
+    },
+    "SYNERGISTIC": {
+      "samples": 389,
+      "ac_utilization_pct": 44.3,
+      "stream_ai_nominal_pct": 43.7,
+      "stream_guarded_blend_pct": 30.8,
+      "stream_failsafe_pct": 25.4,
+      "max_jerk_mps3": 690.3,
+      "collisions": 0,
+      "min_d_m": 2.5,
+      "min_h_cbf_m": 0.0,
+      "ai_restarts_delta": 1,
+      "watchdog_respawn_ms": 0.5,
+      "reverse_switch_after_slow_ms": 374.0,
+      "reverse_switch_after_kill_ms": 52.0,
+      "recovered_to_ai_after_kill": true
+    }
+  },
+  "experiment_b_ffi": {
+    "IDLE": {
+      "duration_s": 15.0,
+      "rt_ticks_approx": 1500,
+      "jitter_us": {
+        "p50": 50.51,
+        "p95": 340.28,
+        "p99": 506.6,
+        "max": 830.23
+      },
+      "ipc_us": {
+        "p50": 11.1,
+        "p95": 22.2,
+        "p99": 28.9,
+        "mean": 12.52,
+        "max": 288.8
+      },
+      "deadline_misses_10ms": 0,
+      "collisions": 0
+    },
+    "CPU_STRESS": {
+      "duration_s": 15.0,
+      "rt_ticks_approx": 1500,
+      "jitter_us": {
+        "p50": 3.98,
+        "p95": 21.73,
+        "p99": 50.14,
+        "max": 152.49
+      },
+      "ipc_us": {
+        "p50": 3.2,
+        "p95": 11.0,
+        "p99": 14.9,
+        "mean": 4.14,
+        "max": 128.5
+      },
+      "deadline_misses_10ms": 0,
+      "collisions": 0
+    }
+  },
+  "experiment_c_scenarios_faults": [
+    {
+      "name": "Sc1: Highway Cut-In (Nominal)",
+      "scenario_id": 1,
+      "fault": "NONE",
+      "mu": 0.85,
+      "eta_pad": 1.0,
+      "a_max_eff": 8.34,
+      "final_d_m": 2.53,
+      "min_d_m": 2.53,
+      "min_h_cbf_m": 0.02,
+      "max_aoi_ms": 10.1,
+      "max_jerk_mps3": 150.9,
+      "collisions": 0,
+      "ai_pid_before": 2211842,
+      "ai_pid_after": 2211842,
+      "ai_restarts_delta": 0,
+      "respawn_ms": 0.0,
+      "fsm_states_seen": [
+        "AI_NOMINAL",
+        "GUARDED_BLEND"
+      ],
+      "reasons_seen": [
+        "CBF_WARN"
+      ]
+    },
+    {
+      "name": "Sc2: Wet+Worn Pads (Nominal)",
+      "scenario_id": 2,
+      "fault": "NONE",
+      "mu": 0.45,
+      "eta_pad": 0.55,
+      "a_max_eff": 2.43,
+      "final_d_m": 2.5,
+      "min_d_m": 2.5,
+      "min_h_cbf_m": -0.05,
+      "max_aoi_ms": 10.6,
+      "max_jerk_mps3": 255.7,
+      "collisions": 0,
+      "ai_pid_before": 2211842,
+      "ai_pid_after": 2211842,
+      "ai_restarts_delta": 0,
+      "respawn_ms": 0.0,
+      "fsm_states_seen": [
+        "AI_NOMINAL",
+        "FAILSAFE_OVERRIDE",
+        "GUARDED_BLEND"
+      ],
+      "reasons_seen": [
+        "CBF_CRITICAL",
+        "CBF_WARN"
+      ]
+    },
+    {
+      "name": "Sc3: Urban Pedestrian (Nominal)",
+      "scenario_id": 3,
+      "fault": "NONE",
+      "mu": 0.8,
+      "eta_pad": 0.95,
+      "a_max_eff": 7.45,
+      "final_d_m": 2.52,
+      "min_d_m": 2.52,
+      "min_h_cbf_m": 0.02,
+      "max_aoi_ms": 10.1,
+      "max_jerk_mps3": 380.1,
+      "collisions": 0,
+      "ai_pid_before": 2211842,
+      "ai_pid_after": 2211842,
+      "ai_restarts_delta": 0,
+      "respawn_ms": 0.0,
+      "fsm_states_seen": [
+        "AI_NOMINAL",
+        "FAILSAFE_OVERRIDE"
+      ],
+      "reasons_seen": [
+        "HALLUCINATION"
+      ]
+    },
+    {
+      "name": "Fault: CPU_STRESS (Sc2 Wet+Worn)",
+      "scenario_id": 2,
+      "fault": "FAULT CPU_STRESS",
+      "mu": 0.45,
+      "eta_pad": 0.55,
+      "a_max_eff": 2.43,
+      "final_d_m": 2.5,
+      "min_d_m": 2.5,
+      "min_h_cbf_m": 0.0,
+      "max_aoi_ms": 10.4,
+      "max_jerk_mps3": 255.7,
+      "collisions": 0,
+      "ai_pid_before": 2211842,
+      "ai_pid_after": 2211842,
+      "ai_restarts_delta": 0,
+      "respawn_ms": 0.0,
+      "fsm_states_seen": [
+        "AI_NOMINAL",
+        "FAILSAFE_OVERRIDE",
+        "GUARDED_BLEND"
+      ],
+      "reasons_seen": [
+        "CBF_CRITICAL",
+        "CBF_WARN"
+      ]
+    },
+    {
+      "name": "Fault: SLOW_PERCEPTION (Sc1 +210ms)",
+      "scenario_id": 1,
+      "fault": "FAULT SLOW_PERCEPTION",
+      "mu": 0.85,
+      "eta_pad": 1.0,
+      "a_max_eff": 8.34,
+      "final_d_m": 2.52,
+      "min_d_m": 2.52,
+      "min_h_cbf_m": 0.01,
+      "max_aoi_ms": 431.0,
+      "max_jerk_mps3": 460.9,
+      "collisions": 0,
+      "ai_pid_before": 2211842,
+      "ai_pid_after": 2211842,
+      "ai_restarts_delta": 0,
+      "respawn_ms": 0.0,
+      "fsm_states_seen": [
+        "AI_NOMINAL",
+        "FAILSAFE_OVERRIDE",
+        "GUARDED_BLEND"
+      ],
+      "reasons_seen": [
+        "AOI_BREACH"
+      ]
+    },
+    {
+      "name": "Fault: BITFLIP Hallucination (Sc3)",
+      "scenario_id": 3,
+      "fault": "FAULT BITFLIP",
+      "mu": 0.8,
+      "eta_pad": 0.95,
+      "a_max_eff": 7.45,
+      "final_d_m": 2.52,
+      "min_d_m": 2.52,
+      "min_h_cbf_m": 0.02,
+      "max_aoi_ms": 10.1,
+      "max_jerk_mps3": 366.4,
+      "collisions": 0,
+      "ai_pid_before": 2211842,
+      "ai_pid_after": 2211842,
+      "ai_restarts_delta": 0,
+      "respawn_ms": 0.0,
+      "fsm_states_seen": [
+        "AI_NOMINAL",
+        "FAILSAFE_OVERRIDE",
+        "GUARDED_BLEND"
+      ],
+      "reasons_seen": [
+        "AOI_BREACH",
+        "BITFLIP_NUMERIC",
+        "RECOVERY_COMPLETE"
+      ]
+    },
+    {
+      "name": "Fault: SIGKILL AI Crash (Sc1)",
+      "scenario_id": 1,
+      "fault": "FAULT KILL_AI",
+      "mu": 0.85,
+      "eta_pad": 1.0,
+      "a_max_eff": 8.34,
+      "final_d_m": 2.53,
+      "min_d_m": 2.53,
+      "min_h_cbf_m": 0.03,
+      "max_aoi_ms": 10.7,
+      "max_jerk_mps3": 80.0,
+      "collisions": 0,
+      "ai_pid_before": 2211842,
+      "ai_pid_after": 2215938,
+      "ai_restarts_delta": 1,
+      "respawn_ms": 0.6,
+      "fsm_states_seen": [
+        "AI_NOMINAL",
+        "GUARDED_BLEND"
+      ],
+      "reasons_seen": [
+        "CBF_WARN"
+      ]
+    },
+    {
+      "name": "Fault: SLOW_PERCEPTION (Sc2 Wet)",
+      "scenario_id": 2,
+      "fault": "FAULT SLOW_PERCEPTION",
+      "mu": 0.45,
+      "eta_pad": 0.55,
+      "a_max_eff": 2.43,
+      "final_d_m": 2.51,
+      "min_d_m": 2.51,
+      "min_h_cbf_m": -0.01,
+      "max_aoi_ms": 432.3,
+      "max_jerk_mps3": 255.7,
+      "collisions": 0,
+      "ai_pid_before": 2215938,
+      "ai_pid_after": 2215938,
+      "ai_restarts_delta": 0,
+      "respawn_ms": 0.0,
+      "fsm_states_seen": [
+        "AI_NOMINAL",
+        "FAILSAFE_OVERRIDE",
+        "GUARDED_BLEND"
+      ],
+      "reasons_seen": [
+        "AOI_BREACH"
+      ]
+    },
+    {
+      "name": "Fault: BITFLIP Hallucination (Sc2)",
+      "scenario_id": 2,
+      "fault": "FAULT BITFLIP",
+      "mu": 0.45,
+      "eta_pad": 0.55,
+      "a_max_eff": 2.43,
+      "final_d_m": 2.5,
+      "min_d_m": 2.5,
+      "min_h_cbf_m": -0.02,
+      "max_aoi_ms": 10.3,
+      "max_jerk_mps3": 242.7,
+      "collisions": 0,
+      "ai_pid_before": 2215938,
+      "ai_pid_after": 2215938,
+      "ai_restarts_delta": 0,
+      "respawn_ms": 0.0,
+      "fsm_states_seen": [
+        "AI_NOMINAL",
+        "FAILSAFE_OVERRIDE"
+      ],
+      "reasons_seen": [
+        "AOI_BREACH",
+        "BITFLIP_NUMERIC",
+        "RECOVERY_COMPLETE"
+      ]
+    },
+    {
+      "name": "Fault: SIGKILL AI Crash (Sc2 Wet)",
+      "scenario_id": 2,
+      "fault": "FAULT KILL_AI",
+      "mu": 0.45,
+      "eta_pad": 0.55,
+      "a_max_eff": 2.43,
+      "final_d_m": 2.5,
+      "min_d_m": 2.5,
+      "min_h_cbf_m": -0.04,
+      "max_aoi_ms": 10.5,
+      "max_jerk_mps3": 242.7,
+      "collisions": 0,
+      "ai_pid_before": 2215938,
+      "ai_pid_after": 2301954,
+      "ai_restarts_delta": 1,
+      "respawn_ms": 0.6,
+      "fsm_states_seen": [
+        "AI_NOMINAL",
+        "FAILSAFE_OVERRIDE",
+        "GUARDED_BLEND"
+      ],
+      "reasons_seen": [
+        "BITFLIP_NUMERIC",
+        "CBF_CRITICAL",
+        "CBF_WARN",
+        "RECOVERY_COMPLETE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 340" width="820" height="340">
+  <style>
+    .bg { fill: #0d1117; }
+    .panel { fill: #161b22; stroke: #30363d; stroke-width: 1; rx: 10; }
+    .title { fill: #f0f6fc; font: 700 15px system-ui, -apple-system, sans-serif; }
+    .sub { fill: #8b949e; font: 400 11.5px system-ui, -apple-system, sans-serif; }
+    .lbl { fill: #c9d1d9; font: 600 12px system-ui, -apple-system, sans-serif; }
+    .val { fill: #f0f6fc; font: 700 11px ui-monospace, monospace; }
+    .mut { fill: #8b949e; font: 500 11px ui-monospace, monospace; }
+  </style>
+  <rect class="bg" width="820" height="340" rx="12"/>
+  <text x="24" y="32" class="title">Experiment B (ISO 26262 FFI): QNX 8.0 SCHED_FIFO Priority Isolation Under AI CPU Stress</text>
+  <text x="24" y="50" class="sub">100 Hz (10,000 µs period) ClockCycles() Jitter (prio 40) &amp; MsgSend IPC Latency · 1,500 live ticks per phase on QEMU-KVM</text>
+
+  <!-- Left Panel: Jitter -->
+  <rect class="panel" x="20" y="68" width="445" height="252"/>
+  <text x="38" y="92" class="lbl">100 Hz Loop Jitter (µs) — Lower is Better (Deadline = 10,000 µs)</text>
+  <line x1="55" y1="255" x2="440" y2="255" stroke="#30363d" stroke-width="1"/>
+  
+  <rect x="90" y="242.6" width="38" height="12.4" fill="#38bdf8" rx="4"/>
+  <text x="109" y="235.6" class="val" text-anchor="middle">50.5</text>
+  <rect x="134" y="252.0" width="38" height="3.0" fill="#f59e0b" rx="4"/>
+  <text x="153" y="245.0" class="val" text-anchor="middle">4.0</text>
+  <text x="131" y="274" class="mut" text-anchor="middle">p50</text>
+  <rect x="210" y="171.7" width="38" height="83.3" fill="#38bdf8" rx="4"/>
+  <text x="229" y="164.7" class="val" text-anchor="middle">340.3</text>
+  <rect x="254" y="249.7" width="38" height="5.3" fill="#f59e0b" rx="4"/>
+  <text x="273" y="242.7" class="val" text-anchor="middle">21.7</text>
+  <text x="251" y="274" class="mut" text-anchor="middle">p95</text>
+  <rect x="330" y="131.0" width="38" height="124.0" fill="#38bdf8" rx="4"/>
+  <text x="349" y="124.0" class="val" text-anchor="middle">506.6</text>
+  <rect x="374" y="242.7" width="38" height="12.3" fill="#f59e0b" rx="4"/>
+  <text x="393" y="235.7" class="val" text-anchor="middle">50.1</text>
+  <text x="371" y="274" class="mut" text-anchor="middle">p99</text>
+  <rect x="38" y="290" width="12" height="12" fill="#38bdf8" rx="2"/><text x="56" y="300" class="mut">Idle (max 830.2 µs)</text>
+  <rect x="210" y="290" width="12" height="12" fill="#f59e0b" rx="2"/><text x="228" y="300" class="mut">AI CPU_STRESS (max 152.5 µs)</text>
+
+  <!-- Right Panel: MsgSend IPC -->
+  <rect class="panel" x="480" y="68" width="320" height="252"/>
+  <text x="498" y="92" class="lbl">Synchronous QNX MsgSend IPC (µs)</text>
+  <line x1="505" y1="255" x2="778" y2="255" stroke="#30363d" stroke-width="1"/>
+  
+  <rect x="535" y="201.3" width="38" height="53.7" fill="#22c55e" rx="4"/>
+  <text x="554" y="194.3" class="val" text-anchor="middle">11.1</text>
+  <rect x="579" y="239.5" width="38" height="15.5" fill="#a78bfa" rx="4"/>
+  <text x="598" y="232.5" class="val" text-anchor="middle">3.2</text>
+  <text x="576" y="274" class="mut" text-anchor="middle">IPC p50</text>
+  <rect x="655" y="147.6" width="38" height="107.4" fill="#22c55e" rx="4"/>
+  <text x="674" y="140.6" class="val" text-anchor="middle">22.2</text>
+  <rect x="699" y="201.8" width="38" height="53.2" fill="#a78bfa" rx="4"/>
+  <text x="718" y="194.8" class="val" text-anchor="middle">11.0</text>
+  <text x="696" y="274" class="mut" text-anchor="middle">IPC p95</text>
+  <rect x="498" y="290" width="12" height="12" fill="#22c55e" rx="2"/><text x="516" y="300" class="mut">Idle</text>
+  <rect x="572" y="290" width="12" height="12" fill="#a78bfa" rx="2"/><text x="590" y="300" class="mut">AI CPU_STRESS</text>
+  <text x="498" y="313" class="sub">0 Missed 10 ms Deadlines · 0 Collisions</text>
+</svg>
