@@ -1,0 +1,10 @@
+{
+  "n_train": 16000,
+  "n_val": 2000,
+  "n_test": 2000,
+  "architecture": "6-24-12-2 MLP (ReLU / Sigmoid+Tanh)",
+  "test_risk_mae": 0.0137,
+  "test_risk_f1_at_0.5": 0.9845,
+  "test_accel_mae_mps2": 0.2405,
+  "test_accel_r2": 0.9824
+}
