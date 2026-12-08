@@ -9,7 +9,10 @@
 [![Language: C99 / GNU11](https://img.shields.io/badge/Core-Pure%20C99%20%2F%20GNU11-22c55e?style=flat-square)](#repository-layout)
 [![Collisions: 0 / 14 Live Trials](https://img.shields.io/badge/Live%20Safety-0%20Collisions%20(14%2F14)-16a34a?style=flat-square)](#live-qnx-80-benchmark-results)
 [![Codelab: Standalone Tutorial](https://img.shields.io/badge/Codelab-docs%2FCODELAB.md-a855f7?style=flat-square)](docs/CODELAB.md)
+[![Demo: YouTube (1:52)](https://img.shields.io/badge/Demo-YouTube%20(1%3A52)-dc2626?style=flat-square)](https://youtu.be/SujrVpIxgfI)
 [![License: MIT](https://img.shields.io/badge/License-MIT-64748b?style=flat-square)](LICENSE)
+
+**Demo Video (1080p60, 1:52):** [Watch technical walkthrough on YouTube](https://youtu.be/SujrVpIxgfI)
 
 ---
 
