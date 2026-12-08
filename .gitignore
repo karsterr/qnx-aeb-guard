@@ -1,0 +1,27 @@
+# QNX VM images and proprietary SDP artifacts (NEVER commit QNX binaries/licenses)
+vm/
+*.img
+*.qcow2
+*.vmdk
+*.raw
+*.ifs
+
+# Build outputs
+build/
+*.o
+*.d
+*.out
+*.elf
+
+# Python & Dashboard local envs
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Logs & temporary captures
+*.log
+logs/
+tmp/
+.DS_Store
