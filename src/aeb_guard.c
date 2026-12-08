@@ -78,6 +78,10 @@ typedef struct {
     uint32_t scenario_id;
     uint32_t requested_scenario;
     uint32_t scenario_seq;
+    bool     awaiting_sim_reset;
+    uint64_t prev_sim_tick;
+    float    prev_sim_v_lead;
+    float    a_lead_est;
     uint32_t collision_count;
     float    d_m;
     float    v_ego;
@@ -152,6 +156,11 @@ static float clampf(float x, float lo, float hi) {
     return x;
 }
 
+/* Guarantee RFC 8259 compliant JSON even when BITFLIP injects NaN/Inf into AI fields */
+static float safe_json_f(float x, float fallback) {
+    return isfinite(x) ? x : fallback;
+}
+
 static const char *fsm_name(aeb_fsm_state_t s) {
     switch (s) {
         case FSM_AI_NOMINAL:        return "AI_NOMINAL";
@@ -220,6 +229,7 @@ static void reset_metrics_locked(guard_ctx_t *c) {
     c->failsafe_ticks = 0;
     c->min_h_cbf = 999.0f;
     c->max_jerk_mps3 = 0.0f;
+    c->prev_a_applied = 0.0f;
     c->collision_count = 0;
     c->transient_ticks = 0;
     c->healthy_streak = 0;
@@ -261,21 +271,30 @@ static void safety_step_locked(guard_ctx_t *c, uint64_t now_cyc) {
         c->aoi_ms = 999.0f;
     }
 
-    /* 4. Closed-form Delay-Aware 1D Control Barrier Function (Molnar et al. 2022) */
+    /* 4. Closed-form Asymmetric Delay-Aware 1D Control Barrier Function (RSS + Molnar et al. 2022)
+     * Ego is physically bounded by degraded road adhesion & brake-pad wear (a_max = mu * eta * g),
+     * whereas a healthy lead vehicle on the same road can decelerate up to a_lead_max (~1.15 * mu * g).
+     */
+    float a_lead_max = clampf(mu * 1.15f * GRAVITY_MPS2, a_max, 9.8f);
     float tau_eff = ACTUATOR_DELAY_S + clampf(c->aoi_ms * 1e-3f, 0.0f, 0.25f);
-    float v_sq_diff = (c->v_ego * c->v_ego) - (c->v_lead * c->v_lead);
-    if (v_sq_diff < 0.0f) v_sq_diff = 0.0f;
-    float d_stop = (c->v_ego * tau_eff) + (v_sq_diff / (2.0f * a_max));
+    float d_ego_stop = (c->v_ego * tau_eff) + ((c->v_ego * c->v_ego) / (2.0f * a_max));
+    float d_lead_stop = (c->v_lead * c->v_lead) / (2.0f * a_lead_max);
+    float d_stop = d_ego_stop - d_lead_stop;
+    if (d_stop < 0.0f) d_stop = 0.0f;
     float h = c->d_m - D_MIN_SAFE_M - d_stop;
     c->h_cbf = h;
-    if (h < c->min_h_cbf) c->min_h_cbf = h;
+    if (!c->awaiting_sim_reset && h < c->min_h_cbf) c->min_h_cbf = h;
 
     float a_safe = 0.0f;
     if (h <= H_CRIT_M) {
         a_safe = -a_max;
     } else if (h < H_WARN_M) {
-        float denom = (c->v_ego > 0.5f) ? c->v_ego : 0.5f;
-        float req = (a_max / denom) * ((c->v_lead - c->v_ego) + CBF_GAMMA * h);
+        /* Exact CBF-QP constraint: dh/dt + gamma*h >= 0, accounting for lead braking */
+        float lead_term = (a_lead_max > 0.1f) ? ((c->v_lead / a_lead_max) * c->a_lead_est) : 0.0f;
+        float num = (c->v_lead - c->v_ego) + lead_term + CBF_GAMMA * h;
+        float denom = tau_eff + (c->v_ego / a_max);
+        if (denom < 0.15f) denom = 0.15f;
+        float req = num / denom;
         a_safe = clampf(req, -a_max, 0.0f);
     }
     c->a_safe = a_safe;
@@ -287,7 +306,10 @@ static void safety_step_locked(guard_ctx_t *c, uint64_t now_cyc) {
 
     float v_rel = c->v_ego - c->v_lead;
     float ttc_kin = (v_rel > 0.2f) ? (c->d_m / v_rel) : 99.0f;
-    bool hallucination = c->ai_seen && (ttc_kin < 2.2f && h < H_WARN_M && c->ai_risk < 0.20f && c->ai_accel > -1.0f);
+    bool hallucination = c->ai_seen && (
+        (h < H_WARN_M && c->ai_risk < 0.20f && c->ai_accel > -0.5f) ||
+        (ttc_kin < 2.5f && c->ai_risk < 0.20f && c->ai_accel > -1.0f)
+    );
     bool aoi_breach = (!c->ai_seen) || (c->aoi_ms > aoi_budget);
     bool ood_high = c->ai_seen && (c->ai_ood > OOD_Z_THRESH);
 
@@ -475,15 +497,19 @@ static int format_status_json(char *buf, size_t cap) {
         g_ctx.scenario_id,
         fsm_name(g_ctx.fsm_state), reason_name(g_ctx.last_reason),
         fault_name(g_ctx.active_fault),
-        g_ctx.d_m, g_ctx.v_ego, g_ctx.v_lead,
-        mu, eta, g_ctx.a_max_eff,
-        g_ctx.h_cbf, g_ctx.min_h_cbf, g_ctx.a_safe, g_ctx.a_applied, g_ctx.blend_alpha,
-        g_ctx.ai_pid, g_ctx.ai_risk, g_ctx.ai_accel, g_ctx.ai_ood,
-        g_ctx.ai_restarts, g_ctx.last_recovery_ms,
-        g_ctx.aoi_ms, g_ctx.aoi_budget_ms,
-        g_ctx.last_ipc_us, g_ctx.max_ipc_us,
-        g_ctx.last_jitter_us, p50, p95, p99, g_ctx.max_jitter_us,
-        util, g_ctx.max_jerk_mps3, g_ctx.collision_count,
+        safe_json_f(g_ctx.d_m, 0.0f), safe_json_f(g_ctx.v_ego, 0.0f), safe_json_f(g_ctx.v_lead, 0.0f),
+        safe_json_f(mu, 0.85f), safe_json_f(eta, 1.0f), safe_json_f(g_ctx.a_max_eff, 0.0f),
+        safe_json_f(g_ctx.h_cbf, 0.0f), safe_json_f(g_ctx.min_h_cbf, 0.0f),
+        safe_json_f(g_ctx.a_safe, 0.0f), safe_json_f(g_ctx.a_applied, 0.0f), safe_json_f(g_ctx.blend_alpha, 0.0f),
+        g_ctx.ai_pid, safe_json_f(g_ctx.ai_risk, -1.0f), safe_json_f(g_ctx.ai_accel, -999.0f), safe_json_f(g_ctx.ai_ood, -1.0f),
+        g_ctx.ai_restarts, safe_json_f(g_ctx.last_recovery_ms, 0.0f),
+        safe_json_f(g_ctx.aoi_ms, 0.0f), safe_json_f(g_ctx.aoi_budget_ms, 0.0f),
+        isfinite(g_ctx.last_ipc_us) ? g_ctx.last_ipc_us : 0.0,
+        isfinite(g_ctx.max_ipc_us) ? g_ctx.max_ipc_us : 0.0,
+        isfinite(g_ctx.last_jitter_us) ? g_ctx.last_jitter_us : 0.0,
+        isfinite(p50) ? p50 : 0.0, isfinite(p95) ? p95 : 0.0, isfinite(p99) ? p99 : 0.0,
+        isfinite(g_ctx.max_jitter_us) ? g_ctx.max_jitter_us : 0.0,
+        isfinite(util) ? util : 0.0, safe_json_f(g_ctx.max_jerk_mps3, 0.0f), g_ctx.collision_count,
         g_ctx.event_count);
     pthread_mutex_unlock(&g_ctx.lock);
     return len;
@@ -499,7 +525,8 @@ static int format_ismr_jsonl(char *buf, size_t cap) {
             "{\"tick\":%llu,\"prev\":\"%s\",\"next\":\"%s\",\"reason\":\"%s\","
             "\"d_m\":%.2f,\"v_mps\":%.2f,\"h_cbf\":%.2f,\"aoi_ms\":%.2f,\"jitter_us\":%.2f,\"ai_pid\":%d}\n",
             (unsigned long long)ev->tick, fsm_name(ev->prev_state), fsm_name(ev->new_state),
-            reason_name(ev->reason), ev->d_m, ev->v_mps, ev->h_cbf, ev->aoi_ms, ev->jitter_us, ev->ai_pid);
+            reason_name(ev->reason), safe_json_f(ev->d_m, 0.0f), safe_json_f(ev->v_mps, 0.0f),
+            safe_json_f(ev->h_cbf, 0.0f), safe_json_f(ev->aoi_ms, 0.0f), safe_json_f(ev->jitter_us, 0.0f), ev->ai_pid);
         if (n > 0) off += n;
     }
     pthread_mutex_unlock(&g_ctx.lock);
@@ -593,14 +620,42 @@ static int ipc_msg_handler(message_context_t *ctp, int code, unsigned flags, voi
         memset(&rep, 0, sizeof(rep));
 
         pthread_mutex_lock(&g_ctx.lock);
-        g_ctx.scenario_id = m.scenario_id;
-        g_ctx.d_m = m.distance_m;
-        g_ctx.v_ego = m.ego_speed_mps;
-        g_ctx.v_lead = m.lead_speed_mps;
-        g_ctx.mu_road = m.mu_road;
-        g_ctx.eta_pad = m.eta_pad;
-        g_ctx.mass_ratio = (m.mass_ratio > 0.5f) ? m.mass_ratio : 1.0f;
-        if (m.collision_flag) g_ctx.collision_count++;
+        if (g_ctx.awaiting_sim_reset) {
+            if (m.tick == 0 && m.scenario_id == g_ctx.requested_scenario) {
+                g_ctx.awaiting_sim_reset = false;
+                g_ctx.scenario_id = m.scenario_id;
+                g_ctx.d_m = m.distance_m;
+                g_ctx.v_ego = m.ego_speed_mps;
+                g_ctx.v_lead = m.lead_speed_mps;
+                g_ctx.mu_road = m.mu_road;
+                g_ctx.eta_pad = m.eta_pad;
+                g_ctx.mass_ratio = (m.mass_ratio > 0.5f) ? m.mass_ratio : 1.0f;
+                g_ctx.prev_sim_tick = 0;
+                g_ctx.prev_sim_v_lead = m.lead_speed_mps;
+                g_ctx.a_lead_est = 0.0f;
+                reset_metrics_locked(&g_ctx);
+            }
+            /* Else ignore stale tick from previous scenario until vehicle_sim acknowledges reset */
+        } else {
+            if (m.tick == 0 || m.tick < g_ctx.prev_sim_tick) {
+                g_ctx.a_lead_est = 0.0f;
+                g_ctx.prev_sim_v_lead = m.lead_speed_mps;
+            } else if (m.tick > g_ctx.prev_sim_tick) {
+                float dt_s = (float)(m.tick - g_ctx.prev_sim_tick) * 0.010f;
+                float a_inst = (m.lead_speed_mps - g_ctx.prev_sim_v_lead) / dt_s;
+                g_ctx.a_lead_est = clampf(a_inst, -9.8f, 0.0f);
+                g_ctx.prev_sim_v_lead = m.lead_speed_mps;
+            }
+            g_ctx.prev_sim_tick = m.tick;
+            g_ctx.scenario_id = m.scenario_id;
+            g_ctx.d_m = m.distance_m;
+            g_ctx.v_ego = m.ego_speed_mps;
+            g_ctx.v_lead = m.lead_speed_mps;
+            g_ctx.mu_road = m.mu_road;
+            g_ctx.eta_pad = m.eta_pad;
+            g_ctx.mass_ratio = (m.mass_ratio > 0.5f) ? m.mass_ratio : 1.0f;
+            if (m.collision_flag) g_ctx.collision_count++;
+        }
 
         rep.magic = AEB_PROTO_MAGIC;
         rep.fsm_state = (uint32_t)g_ctx.fsm_state;
@@ -634,6 +689,19 @@ static int ipc_msg_handler(message_context_t *ctp, int code, unsigned flags, voi
 
     MsgError(ctp->rcvid, ENOSYS);
     return 0;
+}
+
+static bool send_all(int fd, const char *buf, size_t len) {
+    size_t sent = 0;
+    while (sent < len) {
+        ssize_t wr = send(fd, buf + sent, len - sent, MSG_NOSIGNAL);
+        if (wr <= 0) {
+            if (wr < 0 && errno == EINTR) continue;
+            return false;
+        }
+        sent += (size_t)wr;
+    }
+    return true;
 }
 
 static int create_listen_socket(int port) {
@@ -670,8 +738,7 @@ static void *tcp_telem_thread(void *arg) {
         while (g_running) {
             int len = format_status_json(buf, sizeof(buf));
             if (len > 0) {
-                ssize_t wr = send(cli, buf, (size_t)len, MSG_NOSIGNAL);
-                if (wr <= 0) break;
+                if (!send_all(cli, buf, (size_t)len)) break;
             }
             usleep(50000); /* 20 Hz HUD update */
         }
@@ -735,12 +802,21 @@ static void *tcp_ctrl_thread(void *arg) {
                 pthread_mutex_lock(&g_ctx.lock);
                 g_ctx.requested_scenario = sc;
                 g_ctx.scenario_seq++;
+                g_ctx.awaiting_sim_reset = true;
                 g_ctx.override_mu = 0.0f;
                 g_ctx.override_eta = 0.0f;
                 g_ctx.active_fault = FAULT_CLEAR;
                 reset_metrics_locked(&g_ctx);
                 pthread_mutex_unlock(&g_ctx.lock);
                 rlen = snprintf(resp, sizeof(resp), "{\"ok\":true,\"scenario\":%u}\n", sc);
+            } else if (strncmp(cmd, "RESET_JITTER", 12) == 0) {
+                pthread_mutex_lock(&g_ctx.lock);
+                g_ctx.jitter_ring_idx = 0;
+                g_ctx.jitter_ring_len = 0;
+                g_ctx.max_jitter_us = 0.0;
+                g_ctx.max_ipc_us = 0.0;
+                pthread_mutex_unlock(&g_ctx.lock);
+                rlen = snprintf(resp, sizeof(resp), "{\"ok\":true,\"jitter_reset\":true}\n");
             } else if (strncmp(cmd, "ENV ", 4) == 0) {
                 float mu = 0.0f, eta = 0.0f;
                 if (sscanf(cmd + 4, "%f %f", &mu, &eta) == 2) {
@@ -767,7 +843,7 @@ static void *tcp_ctrl_thread(void *arg) {
             } else {
                 rlen = format_status_json(resp, sizeof(resp));
             }
-            if (rlen > 0) send(cli, resp, (size_t)rlen, MSG_NOSIGNAL);
+            if (rlen > 0) send_all(cli, resp, (size_t)rlen);
         }
         close(cli);
     }

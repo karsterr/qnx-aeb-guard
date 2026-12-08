@@ -169,6 +169,7 @@ int main(int argc, char **argv) {
             if (rep.scenario_seq != last_sc_seq && rep.requested_scenario != 0) {
                 last_sc_seq = rep.scenario_seq;
                 init_scenario(&s, rep.requested_scenario);
+                clock_gettime(CLOCK_MONOTONIC, &next_ts);
                 printf("[vehicle_sim] Reset to scenario %u\n", s.scenario_id);
                 fflush(stdout);
                 continue;
