@@ -1,264 +1,611 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QNX AEB-Guard — Real-Time Automotive Safety Cockpit</title>
+<title>QNX AEB-Guard | Real-Time Safety Workbench</title>
 <style>
   :root {
-    --bg: #0b0f17;
-    --panel: #121926;
-    --panel2: #182235;
-    --border: #26334d;
-    --text: #e6edf7;
-    --muted: #8ea0bd;
-    --green: #22c55e;
-    --amber: #f59e0b;
-    --red: #ef4444;
-    --cyan: #38bdf8;
-    --violet: #a78bfa;
+    color-scheme: dark;
+    --paper: #111111;
+    --surface: #1b1b1b;
+    --surface-solid: #232323;
+    --code-bg: #090909;
+    --ink: #e2d9da;
+    --muted: #aaaaaa;
+    --line: #353535;
+    --accent: #769da0;
+    --action: #608b98;
+    --brand-deep: #285c70;
+    --detail: #c4c2aa;
+    --on-accent: #111111;
+    --ok: #5d9e78;
+    --warn: #c99a45;
+    --crit: #c4534d;
+    --font-sans: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --paper: #faf7f8;
+    --surface: #f4eff1;
+    --surface-solid: #e9e1e4;
+    --code-bg: #ede7e9;
+    --ink: #232323;
+    --muted: #555555;
+    --line: #d0c4c8;
+    --accent: #285c70;
+    --action: #285c70;
+    --brand-deep: #285c70;
+    --detail: #517380;
+    --on-accent: #faf7f8;
+    --ok: #2a6f4c;
+    --warn: #9a6b17;
+    --crit: #a3322c;
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  ::selection { background: var(--detail); color: var(--paper); }
+
   body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-    padding: 16px;
-    line-height: 1.4;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
   }
-  header {
+
+  /* Top instrumentation bar */
+  .topbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 18px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    margin-bottom: 14px;
+    gap: 16px;
     flex-wrap: wrap;
-    gap: 10px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
   }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.02em; }
-  .brand small { color: var(--muted); font-size: 0.8rem; display: block; }
-  .pill {
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    border: 1px solid var(--border);
-    background: var(--panel2);
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
   }
-  .pill.ok { color: var(--green); border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.12); }
-  .pill.warn { color: var(--amber); border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.12); }
-  .pill.crit { color: var(--red); border-color: rgba(239,68,68,0.55); background: rgba(239,68,68,0.15); }
-  .grid {
-    display: grid;
-    grid-template-columns: 1.65fr 1fr;
-    gap: 14px;
+
+  .brand-mark {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+    border-radius: 1px;
+    transform: translateY(-1px);
   }
-  @media (max-width: 1050px) { .grid { grid-template-columns: 1fr; } }
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
+
+  .brand h1 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
   }
-  .card h2 {
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
+
+  .brand-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
     color: var(--muted);
-    margin-bottom: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  .status-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 4px 9px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--surface);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .badge.ok { color: var(--ok); border-color: var(--ok); }
+  .badge.warn { color: var(--warn); border-color: var(--warn); }
+  .badge.crit { color: var(--crit); border-color: var(--crit); }
+  .badge.accent { color: var(--accent); border-color: var(--accent); }
+
+  .theme-btn {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 4px 9px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .theme-btn:hover { border-color: var(--accent); color: var(--ink); }
+
+  /* Main architectural two-column workbench (hairline dividers, zero card clutter) */
+  .workbench {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr);
+    min-height: calc(100vh - 50px);
+  }
+
+  @media (max-width: 1060px) {
+    .workbench { grid-template-columns: 1fr; }
+  }
+
+  .pane-main {
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (max-width: 1060px) {
+    .pane-main { border-right: 0; border-bottom: 1px solid var(--line); }
+  }
+
+  .pane-ctrl {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+  }
+
+  .section {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .section:last-child { border-bottom: 0; }
+
+  .sec-head {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 10px;
   }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--detail);
+  }
+
+  .sec-note {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
   canvas {
     width: 100%;
-    border-radius: 8px;
-    background: #080c13;
-    border: 1px solid #1d283d;
     display: block;
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 2px;
   }
-  .kpis {
+
+  /* Hairline 4-column telemetry readout strip */
+  .telemetry-strip {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    margin-top: 12px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
   }
-  .kpi {
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 10px;
+
+  @media (max-width: 760px) {
+    .telemetry-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  .kpi .lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-  .kpi .val { font-size: 1.25rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
-  .kpi .sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
-  .charts {
+
+  .metric {
+    padding: 12px 16px;
+    border-right: 1px solid var(--line);
+  }
+
+  .metric:last-child { border-right: 0; }
+
+  @media (max-width: 760px) {
+    .metric:nth-child(2n) { border-right: 0; }
+    .metric:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  }
+
+  .metric-lbl {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .metric-val {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metric-sub {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Oscilloscope row */
+  .scopes {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-top: 14px;
+    gap: 16px;
   }
-  @media (max-width: 780px) { .charts { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } }
+
+  @media (max-width: 760px) {
+    .scopes { grid-template-columns: 1fr; }
+  }
+
+  .legend {
+    display: flex;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { width: 10px; height: 2px; display: inline-block; }
+
+  /* Controls */
   .btn-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
-    margin-bottom: 12px;
   }
-  button {
-    cursor: pointer;
-    border: 1px solid var(--border);
-    background: var(--panel2);
-    color: var(--text);
-    padding: 9px 10px;
-    border-radius: 8px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    transition: all 0.15s ease;
-  }
-  button:hover { border-color: var(--cyan); background: #1e2c44; }
-  button.danger { border-color: rgba(239,68,68,0.45); color: #fca5a5; }
-  button.danger:hover { background: rgba(239,68,68,0.2); border-color: var(--red); }
-  button.warn { border-color: rgba(245,158,11,0.45); color: #fcd34d; }
-  button.warn:hover { background: rgba(245,158,11,0.2); border-color: var(--amber); }
-  button.ok { border-color: rgba(34,197,94,0.45); color: #86efac; }
-  button.ok:hover { background: rgba(34,197,94,0.18); border-color: var(--green); }
-  button.active { border-color: var(--cyan); background: rgba(56,189,248,0.18); color: #bae6fd; }
-  .slider-row {
-    display: grid;
-    grid-template-columns: 120px 1fr 56px;
+
+  .cmd-btn {
+    display: flex;
+    justify-content: space-between;
     align-items: center;
     gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .cmd-btn:hover { border-color: var(--accent); }
+  .cmd-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .cmd-btn .code {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    flex: none;
+  }
+
+  .cmd-btn.active {
+    border-color: var(--accent);
+    background: var(--brand-deep);
+    color: #e2d9da;
+  }
+  .cmd-btn.active .code { color: #c4c2aa; }
+
+  .cmd-btn.fault-active {
+    border-color: var(--crit);
+    background: var(--crit);
+    color: #faf7f8;
+  }
+  .cmd-btn.fault-active .code { color: #faf7f8; }
+
+  .cmd-btn.full {
+    margin-top: 8px;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+
+  .mode-switch button {
+    border: 0;
+    border-right: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--muted);
+    padding: 7px 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+  .mode-switch button:last-child { border-right: 0; }
+  .mode-switch button.selected {
+    background: var(--action);
+    color: var(--on-accent);
+  }
+
+  .env-block {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+
+  .slider-row {
+    display: grid;
+    grid-template-columns: 128px 1fr 48px;
+    align-items: center;
+    gap: 10px;
     margin: 7px 0;
-    font-size: 0.8rem;
+    font-size: 12px;
   }
-  input[type="range"] { accent-color: var(--cyan); }
-  .ismr-log {
-    background: #080c13;
-    border: 1px solid #1d283d;
-    border-radius: 8px;
-    padding: 8px;
-    height: 175px;
+
+  .slider-row label { color: var(--muted); }
+  .slider-row output {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-align: right;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* ISMR Black-Box Table */
+  .ismr-wrap {
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    height: 220px;
     overflow-y: auto;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.72rem;
-    color: #cbd5e1;
+    font-family: var(--font-mono);
+    font-size: 11px;
   }
-  .ismr-row { padding: 3px 0; border-bottom: 1px solid rgba(38,51,77,0.5); }
-  .ismr-row .tag { color: var(--cyan); font-weight: 600; }
-  .ismr-row .reason { color: var(--amber); }
-  .stack { display: flex; flex-direction: column; gap: 14px; }
+
+  .ismr-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ismr-table th {
+    position: sticky;
+    top: 0;
+    background: var(--surface-solid);
+    color: var(--muted);
+    text-align: left;
+    font-weight: 600;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 5px 7px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .ismr-table td {
+    padding: 4px 7px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .ismr-empty {
+    padding: 12px;
+    color: var(--muted);
+  }
+
+  .export-link {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    text-decoration: none;
+    text-underline-offset: 3px;
+  }
+  .export-link:hover { text-decoration: underline; }
+
+  .keys-hint {
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
 </style>
 </head>
 <body>
-<header>
-  <div class="brand">
-    <div>
-      <h1>QNX AEB-Guard &middot; Real-Time Safety Cockpit</h1>
-      <small>QNX 8.0 Microkernel &middot; Synergistic Simplex FSM &middot; Delay-Aware CBF &middot; Velocity-Adaptive AoI &middot; UN GTR ISMR</small>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <h1>QNX AEB-Guard</h1>
+      <span class="brand-meta">QNX 8.0 x86_64 &middot; /dev/aeb_guard &middot; SCHED_FIFO:40 &middot; io-sock :9000/:9001</span>
     </div>
-  </div>
-  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-    <span id="connPill" class="pill warn">CONNECTING QNX...</span>
-    <span id="modePill" class="pill">MODE: SYNERGISTIC</span>
-    <span id="fsmPill" class="pill">FSM: --</span>
-  </div>
-</header>
-
-<div class="grid">
-  <!-- LEFT COLUMN: 2D HUD + KPIs + LIVE OSCILLOSCOPES -->
-  <div class="stack">
-    <div class="card">
-      <h2>
-        <span>Closed-Loop Virtual ECU Highway HUD (100 Hz QNX 8.0)</span>
-        <span id="hudReason" style="color:var(--amber); font-weight:700;">REASON: --</span>
-      </h2>
-      <canvas id="roadCanvas" width="840" height="220"></canvas>
-
-      <div class="kpis">
-        <div class="kpi">
-          <div class="lbl">Ego Speed / Headway</div>
-          <div class="val" id="kpiSpeed">-- km/h</div>
-          <div class="sub" id="kpiDist">d = -- m &middot; lead = -- km/h</div>
-        </div>
-        <div class="kpi">
-          <div class="lbl">CBF Safety Margin h(x)</div>
-          <div class="val" id="kpiCbf">-- m</div>
-          <div class="sub" id="kpiBrake">a_app = -- m/s² (&alpha;=--)</div>
-        </div>
-        <div class="kpi">
-          <div class="lbl">QNX RT Jitter (prio 40)</div>
-          <div class="val" id="kpiJitter">-- &mu;s</div>
-          <div class="sub" id="kpiIpc">p99 = -- &mu;s &middot; IPC = -- &mu;s</div>
-        </div>
-        <div class="kpi">
-          <div class="lbl">AI Process &amp; RTAEval</div>
-          <div class="val" id="kpiPid">PID --</div>
-          <div class="sub" id="kpiUtil">Util: --% &middot; Rst: 0 (0.0ms)</div>
-        </div>
-      </div>
-
-      <div class="charts">
-        <div>
-          <h2 style="margin-bottom:6px;"><span>QNX 8.0 ClockCycles() Jitter (&mu;s)</span><span id="jitMax" style="color:var(--cyan)">max: --</span></h2>
-          <canvas id="jitCanvas" width="400" height="145"></canvas>
-        </div>
-        <div>
-          <h2 style="margin-bottom:6px;"><span>Safety Margin h(x) &amp; AoI Freshness</span><span id="aoiLbl" style="color:var(--violet)">AoI: --</span></h2>
-          <canvas id="cbfCanvas" width="400" height="145"></canvas>
-        </div>
-      </div>
+    <div class="status-strip">
+      <span id="connBadge" class="badge warn">CONNECTING</span>
+      <span id="modeBadge" class="badge accent">SYNERGISTIC</span>
+      <span id="fsmBadge" class="badge">FSM --</span>
+      <button id="themeBtn" class="theme-btn" type="button" onclick="toggleTheme()" title="Toggle dark/light theme (T)">LIGHT</button>
     </div>
-  </div>
+  </header>
 
-  <!-- RIGHT COLUMN: CHAOS FAULT-INJECTION + SCENARIOS + ENV + ISMR LOG -->
-  <div class="stack">
-    <div class="card">
-      <h2><span>Live Chaos / Fault Injection (QNX io-sock :9001)</span><span id="activeFault" style="color:var(--red)">NONE</span></h2>
-      <div class="btn-grid">
-        <button class="warn" onclick="sendCmd('FAULT CPU_STRESS')">&#128293; CPU Stress (AI Prio 8)</button>
-        <button class="warn" onclick="sendCmd('FAULT SLOW_PERCEPTION')">&#9201; SlowPerception (+210ms)</button>
-        <button class="danger" onclick="sendCmd('FAULT BITFLIP')">&#9889; Bit-Flip / Hallucination</button>
-        <button class="danger" onclick="sendCmd('FAULT KILL_AI')">&#128128; Kill AI (SIGKILL)</button>
-      </div>
-      <button class="ok" style="width:100%;" onclick="sendCmd('FAULT CLEAR')">&#10003; Clear Active Fault</button>
-    </div>
+  <main class="workbench">
+    <!-- LEFT INSTRUMENTATION PANE -->
+    <div class="pane-main">
+      <section class="section">
+        <div class="sec-head">
+          <span class="eyebrow">01 / Longitudinal SIL Test Lane (100 Hz)</span>
+          <span id="hudReason" class="sec-note">REASON: NONE</span>
+        </div>
+        <canvas id="roadCanvas" width="880" height="224"></canvas>
+      </section>
 
-    <div class="card">
-      <h2><span>Scenarios &amp; Simplex Comparison (RTAEval)</span></h2>
-      <div class="btn-grid">
-        <button onclick="sendCmd('SCENARIO 1')">1. Highway Cut-In (100 km/h)</button>
-        <button onclick="sendCmd('SCENARIO 2')">2. Wet + Worn Pads (&mu;=0.45)</button>
-        <button onclick="sendCmd('SCENARIO 3')">3. Urban Pedestrian (50 km/h)</button>
-        <button onclick="toggleMode()" id="modeBtn">Switch to LATCHING</button>
+      <div class="telemetry-strip">
+        <div class="metric">
+          <div class="metric-lbl">Ego Velocity / Gap</div>
+          <div class="metric-val" id="kpiSpeed">-- km/h</div>
+          <div class="metric-sub" id="kpiDist">d = -- m &middot; lead = -- km/h</div>
+        </div>
+        <div class="metric">
+          <div class="metric-lbl">Asymmetric CBF h(x)</div>
+          <div class="metric-val" id="kpiCbf">-- m</div>
+          <div class="metric-sub" id="kpiBrake">a = -- m/s&sup2; &middot; &alpha; = --</div>
+        </div>
+        <div class="metric">
+          <div class="metric-lbl">QNX RT Jitter (p50)</div>
+          <div class="metric-val" id="kpiJitter">-- &mu;s</div>
+          <div class="metric-sub" id="kpiIpc">p99 = -- &mu;s &middot; IPC = -- &mu;s</div>
+        </div>
+        <div class="metric">
+          <div class="metric-lbl">AI Process / RTAEval</div>
+          <div class="metric-val" id="kpiPid">PID --</div>
+          <div class="metric-sub" id="kpiUtil">util --% &middot; rst 0 (0.0 ms)</div>
+        </div>
       </div>
 
-      <div class="slider-row">
-        <span>Road Adhesion (&mu;)</span>
-        <input id="muSlider" type="range" min="0.22" max="0.90" step="0.01" value="0.85" oninput="updateEnvLabel()" onchange="applyEnv()">
-        <span id="muVal" style="text-align:right; color:var(--cyan);">0.85</span>
-      </div>
-      <div class="slider-row">
-        <span>Brake Pad (&eta;)</span>
-        <input id="etaSlider" type="range" min="0.45" max="1.00" step="0.01" value="1.00" oninput="updateEnvLabel()" onchange="applyEnv()">
-        <span id="etaVal" style="text-align:right; color:var(--cyan);">1.00</span>
-      </div>
+      <section class="section">
+        <div class="scopes">
+          <div>
+            <div class="sec-head" style="margin-bottom:6px;">
+              <span class="eyebrow">02 / ClockCycles() Jitter (&mu;s)</span>
+              <span id="jitMax" class="sec-note">max -- &mu;s</span>
+            </div>
+            <canvas id="jitCanvas" width="420" height="165"></canvas>
+            <div class="legend">
+              <span><i class="swatch" style="background:var(--accent)"></i>100 Hz loop jitter (&mu;s)</span>
+              <span><i class="swatch" style="background:var(--detail)"></i>p99 marker</span>
+            </div>
+          </div>
+          <div>
+            <div class="sec-head" style="margin-bottom:6px;">
+              <span class="eyebrow">03 / Safety Margin h(x) &amp; AoI</span>
+              <span id="aoiLbl" class="sec-note">AoI -- / -- ms</span>
+            </div>
+            <canvas id="cbfCanvas" width="420" height="165"></canvas>
+            <div class="legend">
+              <span><i class="swatch" style="background:var(--ok)"></i>CBF h(x) [m]</span>
+              <span><i class="swatch" style="background:var(--warn)"></i>AI AoI [ms]</span>
+              <span><i class="swatch" style="background:var(--crit)"></i>h = 0 boundary</span>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <div class="card">
-      <h2>
-        <span>UN GTR ISMR Black-Box Log (/dev/aeb_guard_ismr)</span>
-        <a href="/api/ismr.jsonl" style="color:var(--cyan); text-decoration:none; font-size:0.75rem;">&#8681; Export JSONL</a>
-      </h2>
-      <div id="ismrLog" class="ismr-log">Waiting for ISMR state transitions...</div>
-    </div>
-  </div>
-</div>
+    <!-- RIGHT CONTROL & ISMR PANE -->
+    <aside class="pane-ctrl">
+      <section class="section">
+        <div class="sec-head">
+          <span class="eyebrow">04 / Fault Injection</span>
+          <span id="activeFault" class="sec-note">ACTIVE: NONE</span>
+        </div>
+        <div class="btn-grid">
+          <button class="cmd-btn" id="btnCpu" type="button" onclick="sendCmd('FAULT CPU_STRESS')">
+            <span>CPU Stress (AI Prio 8)</span><span class="code">F1</span>
+          </button>
+          <button class="cmd-btn" id="btnSlow" type="button" onclick="sendCmd('FAULT SLOW_PERCEPTION')">
+            <span>SlowPerception (+210ms)</span><span class="code">F2</span>
+          </button>
+          <button class="cmd-btn" id="btnBitflip" type="button" onclick="sendCmd('FAULT BITFLIP')">
+            <span>Bit-Flip Hallucination</span><span class="code">F3</span>
+          </button>
+          <button class="cmd-btn" id="btnKill" type="button" onclick="sendCmd('FAULT KILL_AI')">
+            <span>Kill AI (SIGKILL)</span><span class="code">F4</span>
+          </button>
+        </div>
+        <button class="cmd-btn full" type="button" onclick="sendCmd('FAULT CLEAR')">Clear Active Fault [0]</button>
+      </section>
+
+      <section class="section">
+        <div class="sec-head">
+          <span class="eyebrow">05 / Scenario &amp; Simplex Mode</span>
+          <span id="colNote" class="sec-note">COLLISIONS: 0</span>
+        </div>
+        <div class="btn-grid">
+          <button class="cmd-btn" id="btnSc1" type="button" onclick="sendCmd('SCENARIO 1')">
+            <span>Highway Cut-In (100 km/h)</span><span class="code">S1</span>
+          </button>
+          <button class="cmd-btn" id="btnSc2" type="button" onclick="sendCmd('SCENARIO 2')">
+            <span>Wet + Worn Pads</span><span class="code">S2</span>
+          </button>
+          <button class="cmd-btn" id="btnSc3" type="button" onclick="sendCmd('SCENARIO 3')">
+            <span>Urban Pedestrian (50 km/h)</span><span class="code">S3</span>
+          </button>
+          <button class="cmd-btn" type="button" onclick="sendCmd('RESET_JITTER')">
+            <span>Reset Jitter Window</span><span class="code">RST</span>
+          </button>
+        </div>
+
+        <div class="mode-switch" role="group" aria-label="Simplex Mode">
+          <button id="modeSyn" type="button" class="selected" onclick="sendCmd('MODE SYNERGISTIC')">SYNERGISTIC</button>
+          <button id="modeLat" type="button" onclick="sendCmd('MODE LATCHING')">LATCHING</button>
+        </div>
+
+        <div class="env-block">
+          <div class="slider-row">
+            <label for="muSlider">Road adhesion (&mu;)</label>
+            <input id="muSlider" type="range" min="0.22" max="0.90" step="0.01" value="0.85"
+                   oninput="draggingEnv=true;updateEnvLabel()" onchange="draggingEnv=false;applyEnv()">
+            <output id="muVal">0.85</output>
+          </div>
+          <div class="slider-row">
+            <label for="etaSlider">Brake pad eff. (&eta;)</label>
+            <input id="etaSlider" type="range" min="0.45" max="1.00" step="0.01" value="1.00"
+                   oninput="draggingEnv=true;updateEnvLabel()" onchange="draggingEnv=false;applyEnv()">
+            <output id="etaVal">1.00</output>
+          </div>
+        </div>
+        <div class="keys-hint">Keys: 1-4 inject fault &middot; 0 clear &middot; T dark/light</div>
+      </section>
+
+      <section class="section" style="flex:1; display:flex; flex-direction:column;">
+        <div class="sec-head">
+          <span class="eyebrow">06 / UN GTR ISMR Black-Box</span>
+          <a class="export-link" href="/api/ismr.jsonl">EXPORT .JSONL</a>
+        </div>
+        <div id="ismrWrap" class="ismr-wrap">
+          <div class="ismr-empty">Waiting for ISMR state transitions...</div>
+        </div>
+      </section>
+    </aside>
+  </main>
 
 <script>
 const jitHist = [];
@@ -266,8 +613,21 @@ const cbfHist = [];
 const aoiHist = [];
 const MAX_PTS = 120;
 let roadOffset = 0;
-let currentMode = 'SYNERGISTIC';
 let lastIsmrCount = -1;
+let draggingEnv = false;
+let lastState = null;
+
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function toggleTheme() {
+  const root = document.documentElement;
+  const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  root.setAttribute('data-theme', next);
+  document.getElementById('themeBtn').textContent = next === 'dark' ? 'LIGHT' : 'DARK';
+  if (lastState) renderAll(lastState);
+}
 
 async function sendCmd(cmd) {
   try {
@@ -276,13 +636,8 @@ async function sendCmd(cmd) {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({cmd})
     });
-    setTimeout(refreshIsmr, 250);
+    setTimeout(refreshIsmr, 220);
   } catch (e) { console.error(e); }
-}
-
-function toggleMode() {
-  const next = currentMode === 'SYNERGISTIC' ? 'LATCHING' : 'SYNERGISTIC';
-  sendCmd('MODE ' + next);
 }
 
 function updateEnvLabel() {
@@ -296,19 +651,57 @@ function applyEnv() {
   sendCmd(`ENV ${mu} ${eta}`);
 }
 
+/* Safe DOM construction (no innerHTML injection) */
 async function refreshIsmr() {
   try {
     const r = await fetch('/api/ismr');
     const j = await r.json();
-    const box = document.getElementById('ismrLog');
+    const wrap = document.getElementById('ismrWrap');
+    wrap.textContent = '';
+
     if (!j.events || j.events.length === 0) {
-      box.innerHTML = '<div class="ismr-row" style="color:var(--muted);">No ISMR state transitions recorded yet.</div>';
+      const div = document.createElement('div');
+      div.className = 'ismr-empty';
+      div.textContent = 'No ISMR state transitions recorded yet.';
+      wrap.appendChild(div);
       return;
     }
-    box.innerHTML = j.events.slice(-24).reverse().map(ev =>
-      `<div class="ismr-row"><span class="tag">#${ev.tick}</span> ${ev.prev} &rarr; <b>${ev.next}</b> ` +
-      `<span class="reason">[${ev.reason}]</span> d=${ev.d_m}m h=${ev.h_cbf}m aoi=${ev.aoi_ms}ms jit=${ev.jitter_us}&mu;s pid=${ev.ai_pid}</div>`
-    ).join('');
+
+    const table = document.createElement('table');
+    table.className = 'ismr-table';
+    const thead = document.createElement('thead');
+    const hrow = document.createElement('tr');
+    for (const col of ['Tick', 'Transition', 'Reason', 'Gap', 'h(x)', 'AoI']) {
+      const th = document.createElement('th');
+      th.textContent = col;
+      hrow.appendChild(th);
+    }
+    thead.appendChild(hrow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    const shortState = (s) => s === 'AI_NOMINAL' ? 'AI' : s === 'GUARDED_BLEND' ? 'BLEND' : 'SAFE';
+    for (const ev of j.events.slice(-28).reverse()) {
+      const tr = document.createElement('tr');
+      const cells = [
+        String(ev.tick),
+        `${shortState(ev.prev)} -> ${shortState(ev.next)}`,
+        String(ev.reason),
+        `${Number(ev.d_m).toFixed(1)}m`,
+        `${Number(ev.h_cbf).toFixed(1)}m`,
+        `${Number(ev.aoi_ms).toFixed(0)}ms`
+      ];
+      cells.forEach((txt, idx) => {
+        const td = document.createElement('td');
+        td.textContent = txt;
+        if (idx === 0) td.style.color = 'var(--accent)';
+        if (idx === 2) td.style.color = 'var(--detail)';
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    wrap.appendChild(table);
   } catch (e) {}
 }
 refreshIsmr();
@@ -317,176 +710,302 @@ function drawRoad(st) {
   const cv = document.getElementById('roadCanvas');
   const ctx = cv.getContext('2d');
   const W = cv.width, H = cv.height;
-  ctx.clearRect(0, 0, W, H);
 
-  // Asphalt background tinted by road adhesion (wet/icy cue)
-  const wet = st.mu < 0.55;
-  ctx.fillStyle = wet ? '#0e1b2a' : '#111622';
-  ctx.fillRect(0, 40, W, H - 80);
+  const cBg = cssVar('--code-bg');
+  const cLine = cssVar('--line');
+  const cMuted = cssVar('--muted');
+  const cInk = cssVar('--ink');
+  const cAccent = cssVar('--accent');
+  const cDetail = cssVar('--detail');
+  const cOk = cssVar('--ok');
+  const cWarn = cssVar('--warn');
+  const cCrit = cssVar('--crit');
+  const cSurf = cssVar('--surface');
 
-  // Road edges
-  ctx.strokeStyle = wet ? '#38bdf8' : '#334155';
-  ctx.lineWidth = 2;
+  ctx.fillStyle = cBg;
+  ctx.fillRect(0, 0, W, H);
+
+  const laneTop = 44;
+  const laneBot = H - 44;
+  const laneMid = (laneTop + laneBot) / 2;
+
+  /* Subtle road surface band */
+  ctx.fillStyle = cSurf;
+  ctx.fillRect(0, laneTop, W, laneBot - laneTop);
+
+  /* Wet surface hatching when mu < 0.55 */
+  if (st.mu < 0.55) {
+    ctx.strokeStyle = cAccent;
+    ctx.globalAlpha = 0.14;
+    ctx.lineWidth = 1;
+    for (let x = -40; x < W + 40; x += 22) {
+      ctx.beginPath();
+      ctx.moveTo(x, laneTop);
+      ctx.lineTo(x + 18, laneBot);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1.0;
+  }
+
+  /* Lane borders */
+  ctx.strokeStyle = cLine;
+  ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(0, 42); ctx.lineTo(W, 42);
-  ctx.moveTo(0, H - 42); ctx.lineTo(W, H - 42);
+  ctx.moveTo(0, laneTop); ctx.lineTo(W, laneTop);
+  ctx.moveTo(0, laneBot); ctx.lineTo(W, laneBot);
   ctx.stroke();
 
-  // Animated dashed lane center line proportional to v_ego
-  roadOffset = (roadOffset + st.v_ego * 0.9) % 60;
-  ctx.strokeStyle = '#475569';
-  ctx.setLineDash([28, 32]);
+  /* Moving center line proportional to v_ego */
+  roadOffset = (roadOffset + st.v_ego * 0.85) % 56;
+  ctx.strokeStyle = cLine;
+  ctx.setLineDash([24, 32]);
   ctx.lineDashOffset = roadOffset;
   ctx.beginPath();
-  ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2);
+  ctx.moveTo(0, laneMid); ctx.lineTo(W, laneMid);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Map headway [0..95m] to pixel gap
-  const egoX = 110;
-  const carW = 76, carH = 34;
-  const carY = H / 2 - carH / 2;
-  const pxPerMeter = 6.2;
-  const leadX = Math.min(W - 95, egoX + carW + Math.max(0, st.d_m) * pxPerMeter);
+  /* Metric ruler ticks from ego front bumper */
+  const egoX = 88;
+  const carW = 74, carH = 32;
+  const carY = laneMid - carH / 2;
+  const bumperX = egoX + carW;
+  const pxPerMeter = 6.5;
 
-  // Draw dynamic CBF stopping-distance safety envelope bar
-  const dStop = Math.max(0, st.d_m - st.h_cbf);
-  const envW = Math.min(W - egoX - carW, dStop * pxPerMeter);
-  ctx.fillStyle = st.fsm === 'FAILSAFE_OVERRIDE' ? 'rgba(239,68,68,0.22)'
-                : st.fsm === 'GUARDED_BLEND' ? 'rgba(245,158,11,0.22)'
-                : 'rgba(34,197,94,0.16)';
-  ctx.fillRect(egoX + carW, carY - 6, envW, carH + 12);
-
-  // Ego vehicle
-  const egoColor = st.fsm === 'FAILSAFE_OVERRIDE' ? '#ef4444'
-                 : st.fsm === 'GUARDED_BLEND' ? '#f59e0b' : '#22c55e';
-  ctx.fillStyle = egoColor;
-  ctx.fillRect(egoX, carY, carW, carH);
-  ctx.fillStyle = '#0b0f17';
-  ctx.fillRect(egoX + 18, carY + 5, 36, carH - 10);
-  ctx.fillStyle = '#e6edf7';
-  ctx.font = 'bold 11px monospace';
-  ctx.fillText('EGO', egoX + 24, carY + 21);
-
-  // Brake lights glow when decelerating
-  if (st.a_applied < -0.5) {
-    ctx.fillStyle = '#ff2a2a';
-    ctx.fillRect(egoX - 5, carY + 3, 5, 8);
-    ctx.fillRect(egoX - 5, carY + carH - 11, 5, 8);
+  ctx.fillStyle = cMuted;
+  ctx.strokeStyle = cLine;
+  ctx.font = '10px "SFMono-Regular", Consolas, monospace';
+  for (let m = 0; m <= 90; m += 15) {
+    const x = bumperX + m * pxPerMeter;
+    if (x > W - 18) break;
+    ctx.beginPath();
+    ctx.moveTo(x, laneBot);
+    ctx.lineTo(x, laneBot + 6);
+    ctx.stroke();
+    ctx.fillText(`${m}m`, x - 8, laneBot + 17);
   }
 
-  // Lead vehicle / pedestrian obstacle
+  /* Dynamic CBF stopping envelope bar */
+  const leadX = Math.min(W - 92, bumperX + Math.max(0, st.d_m) * pxPerMeter);
+  const dStop = Math.max(0, st.d_m - st.h_cbf);
+  const envW = Math.min(W - bumperX - 10, dStop * pxPerMeter);
+  const fsmColor = st.fsm === 'FAILSAFE_OVERRIDE' ? cCrit
+                 : st.fsm === 'GUARDED_BLEND' ? cWarn : cOk;
+
+  ctx.fillStyle = fsmColor;
+  ctx.globalAlpha = 0.16;
+  ctx.fillRect(bumperX, carY - 8, envW, carH + 16);
+  ctx.globalAlpha = 1.0;
+
+  /* Envelope front boundary line */
+  ctx.strokeStyle = fsmColor;
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  ctx.moveTo(bumperX + envW, carY - 12);
+  ctx.lineTo(bumperX + envW, carY + carH + 12);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  /* Ego vehicle (technical outline + filled status core) */
+  ctx.fillStyle = fsmColor;
+  ctx.fillRect(egoX, carY, carW, carH);
+  ctx.fillStyle = cBg;
+  ctx.fillRect(egoX + 18, carY + 5, 34, carH - 10);
+  ctx.fillStyle = cInk;
+  ctx.font = 'bold 10px "SFMono-Regular", Consolas, monospace';
+  ctx.fillText('EGO', egoX + 25, carY + 20);
+
+  /* Brake lights when braking */
+  if (st.a_applied < -0.5) {
+    ctx.fillStyle = cCrit;
+    ctx.fillRect(egoX - 5, carY + 3, 4, 8);
+    ctx.fillRect(egoX - 5, carY + carH - 11, 4, 8);
+  }
+
+  /* Lead obstacle / pedestrian */
   const isPed = st.scenario === 3 && st.v_lead < 0.1 && st.d_m < 30;
   if (isPed) {
-    ctx.fillStyle = '#f43f5e';
+    ctx.strokeStyle = cCrit;
+    ctx.fillStyle = cCrit;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.arc(leadX + 10, H / 2, 11, 0, Math.PI * 2);
+    ctx.arc(leadX + 10, laneMid, 9, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 10px monospace';
-    ctx.fillText('PED', leadX, carY - 8);
+    ctx.fillStyle = cDetail;
+    ctx.font = 'bold 10px "SFMono-Regular", Consolas, monospace';
+    ctx.fillText('PED', leadX, carY - 6);
   } else {
-    ctx.fillStyle = '#64748b';
+    ctx.fillStyle = cLine;
     ctx.fillRect(leadX, carY, carW, carH);
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = 'bold 11px monospace';
-    ctx.fillText('LEAD', leadX + 22, carY + 21);
+    ctx.strokeStyle = cMuted;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(leadX + 0.5, carY + 0.5, carW - 1, carH - 1);
+    ctx.fillStyle = cInk;
+    ctx.font = 'bold 10px "SFMono-Regular", Consolas, monospace';
+    ctx.fillText('LEAD', leadX + 22, carY + 20);
   }
 
-  // Top/bottom HUD annotations
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '12px monospace';
-  ctx.fillText(`Headway: ${st.d_m.toFixed(1)} m  |  a_max_eff: ${st.a_max_eff.toFixed(2)} m/s²  |  mu=${st.mu.toFixed(2)} eta=${st.eta_pad.toFixed(2)}`, 14, 24);
-  ctx.fillText(`AI risk: ${st.ai_risk.toFixed(2)}  |  AI accel: ${st.ai_accel.toFixed(2)} m/s²  |  OOD z: ${st.ai_ood.toFixed(2)}  |  Collisions: ${st.rtaeval.collisions}`, 14, H - 14);
+  /* Top & bottom instrument annotations */
+  ctx.fillStyle = cDetail;
+  ctx.font = '11px "SFMono-Regular", Consolas, monospace';
+  ctx.fillText(
+    `GAP ${st.d_m.toFixed(1)} m   |   A_MAX_EFF ${st.a_max_eff.toFixed(2)} m/s2   |   MU ${st.mu.toFixed(2)}   ETA ${st.eta_pad.toFixed(2)}`,
+    14, 24
+  );
+  ctx.fillStyle = cMuted;
+  ctx.fillText(
+    `AI RISK ${st.ai_risk.toFixed(2)}   |   AI ACCEL ${st.ai_accel.toFixed(2)} m/s2   |   OOD Z ${st.ai_ood.toFixed(2)}   |   JERK_MAX ${st.rtaeval.max_jerk_mps3.toFixed(0)} m/s3`,
+    14, H - 10
+  );
 }
 
-function drawSeries(canvasId, seriesList, yMin, yMax, refLine) {
+function drawScope(canvasId, seriesList, yMin, yMax, refLine, refColor, unit) {
   const cv = document.getElementById(canvasId);
   const ctx = cv.getContext('2d');
   const W = cv.width, H = cv.height;
-  ctx.clearRect(0, 0, W, H);
+  const padL = 42, padR = 8, padT = 10, padB = 14;
+  const pw = W - padL - padR;
+  const ph = H - padT - padB;
 
-  // Grid
-  ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+  const cBg = cssVar('--code-bg');
+  const cLine = cssVar('--line');
+  const cMuted = cssVar('--muted');
+
+  ctx.fillStyle = cBg;
+  ctx.fillRect(0, 0, W, H);
+
+  /* Y-axis grid & numeric labels */
+  ctx.font = '10px "SFMono-Regular", Consolas, monospace';
+  ctx.fillStyle = cMuted;
+  ctx.strokeStyle = cLine;
   ctx.lineWidth = 1;
-  for (let i = 1; i < 4; i++) {
-    const y = (H * i) / 4;
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  for (let i = 0; i <= 3; i++) {
+    const frac = i / 3;
+    const y = Math.round(padT + frac * ph) + 0.5;
+    const val = yMax - frac * (yMax - yMin);
+    ctx.globalAlpha = 0.45;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.globalAlpha = 1.0;
+    ctx.fillText(`${val.toFixed(0)}${unit}`, 4, y + 3);
   }
-  if (refLine !== null) {
-    const ry = H - ((refLine - yMin) / (yMax - yMin)) * H;
-    ctx.strokeStyle = 'rgba(239,68,68,0.55)';
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(W, ry); ctx.stroke();
+
+  /* Optional horizontal reference marker */
+  if (refLine !== null && refLine >= yMin && refLine <= yMax) {
+    const ry = padT + ((yMax - refLine) / (yMax - yMin)) * ph;
+    ctx.strokeStyle = refColor;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(padL, ry); ctx.lineTo(W - padR, ry); ctx.stroke();
     ctx.setLineDash([]);
   }
+
+  /* Plot lines */
   for (const s of seriesList) {
     if (s.data.length < 2) continue;
     ctx.strokeStyle = s.color;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.75;
     ctx.beginPath();
     for (let i = 0; i < s.data.length; i++) {
-      const x = (i / (MAX_PTS - 1)) * W;
+      const x = padL + (i / (MAX_PTS - 1)) * pw;
       const v = Math.max(yMin, Math.min(yMax, s.data[i]));
-      const y = H - ((v - yMin) / (yMax - yMin)) * (H - 10) - 5;
+      const y = padT + ((yMax - v) / (yMax - yMin)) * ph;
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.stroke();
   }
 }
 
-const es = new EventSource('/events');
-es.onmessage = (ev) => {
-  const st = JSON.parse(ev.data);
-  const cp = document.getElementById('connPill');
+function renderAll(st) {
+  const cb = document.getElementById('connBadge');
   if (!st.qnx_connected) {
-    cp.textContent = 'QNX DISCONNECTED';
-    cp.className = 'pill crit';
+    cb.textContent = 'DISCONNECTED';
+    cb.className = 'badge crit';
     return;
   }
-  cp.textContent = `QNX 8.0 LIVE · TICK ${st.tick}`;
-  cp.className = 'pill ok';
+  cb.textContent = `LIVE · T${st.tick}`;
+  cb.className = 'badge ok';
 
-  currentMode = st.mode;
-  document.getElementById('modePill').textContent = `MODE: ${st.mode}`;
-  document.getElementById('modeBtn').textContent = st.mode === 'SYNERGISTIC' ? 'Switch to LATCHING' : 'Switch to SYNERGISTIC';
+  document.getElementById('modeBadge').textContent = st.mode;
+  document.getElementById('modeSyn').className = st.mode === 'SYNERGISTIC' ? 'selected' : '';
+  document.getElementById('modeLat').className = st.mode === 'LATCHING' ? 'selected' : '';
 
-  const fp = document.getElementById('fsmPill');
-  fp.textContent = `FSM: ${st.fsm}`;
-  fp.className = 'pill ' + (st.fsm === 'AI_NOMINAL' ? 'ok' : st.fsm === 'GUARDED_BLEND' ? 'warn' : 'crit');
+  const fb = document.getElementById('fsmBadge');
+  fb.textContent = st.fsm;
+  fb.className = 'badge ' + (st.fsm === 'AI_NOMINAL' ? 'ok' : st.fsm === 'GUARDED_BLEND' ? 'warn' : 'crit');
 
   document.getElementById('hudReason').textContent = `REASON: ${st.reason}`;
-  document.getElementById('activeFault').textContent = st.fault;
+  document.getElementById('activeFault').textContent = `ACTIVE: ${st.fault}`;
+  document.getElementById('colNote').textContent = `COLLISIONS: ${st.rtaeval.collisions}`;
+
+  /* Active button highlights */
+  const faultMap = {
+    btnCpu: 'CPU_STRESS',
+    btnSlow: 'SLOW_PERCEPTION',
+    btnBitflip: 'BITFLIP_HALLUCINATION',
+    btnKill: 'SIGKILL_AI'
+  };
+  for (const [id, fname] of Object.entries(faultMap)) {
+    document.getElementById(id).className = 'cmd-btn' + (st.fault === fname ? ' fault-active' : '');
+  }
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById(`btnSc${i}`).className = 'cmd-btn' + (st.scenario === i ? ' active' : '');
+  }
+
+  if (!draggingEnv) {
+    document.getElementById('muSlider').value = st.mu.toFixed(2);
+    document.getElementById('etaSlider').value = st.eta_pad.toFixed(2);
+    updateEnvLabel();
+  }
 
   document.getElementById('kpiSpeed').textContent = `${(st.v_ego * 3.6).toFixed(1)} km/h`;
   document.getElementById('kpiDist').textContent = `d = ${st.d_m.toFixed(1)} m · lead = ${(st.v_lead * 3.6).toFixed(0)} km/h`;
   document.getElementById('kpiCbf').textContent = `${st.h_cbf.toFixed(2)} m`;
-  document.getElementById('kpiBrake').textContent = `a_app = ${st.a_applied.toFixed(2)} m/s² (α=${st.alpha.toFixed(2)})`;
-  document.getElementById('kpiJitter').textContent = `p50 ${st.jitter_us.p50.toFixed(1)} µs`;
+  document.getElementById('kpiBrake').textContent = `a = ${st.a_applied.toFixed(2)} m/s² · α = ${st.alpha.toFixed(2)}`;
+  document.getElementById('kpiJitter').textContent = `${st.jitter_us.p50.toFixed(1)} µs`;
   document.getElementById('kpiIpc').textContent = `p99 = ${st.jitter_us.p99.toFixed(1)} µs · IPC = ${st.ipc_us.last.toFixed(1)} µs`;
   document.getElementById('kpiPid').textContent = `PID ${st.ai_pid}`;
-  document.getElementById('kpiUtil').textContent = `Util: ${st.rtaeval.ac_utilization_pct.toFixed(1)}% · Rst: ${st.ai_restarts} (${st.last_recovery_ms.toFixed(1)}ms)`;
+  document.getElementById('kpiUtil').textContent = `util ${st.rtaeval.ac_utilization_pct.toFixed(1)}% · rst ${st.ai_restarts} (${st.last_recovery_ms.toFixed(1)} ms)`;
 
-  document.getElementById('jitMax').textContent = `max: ${st.jitter_us.max.toFixed(1)} µs`;
-  document.getElementById('aoiLbl').textContent = `AoI: ${st.aoi_ms.toFixed(1)} / ${st.aoi_budget_ms.toFixed(0)} ms`;
-
-  jitHist.push(st.jitter_us.last);
-  cbfHist.push(st.h_cbf);
-  aoiHist.push(st.aoi_ms);
-  if (jitHist.length > MAX_PTS) { jitHist.shift(); cbfHist.shift(); aoiHist.shift(); }
+  document.getElementById('jitMax').textContent = `max ${st.jitter_us.max.toFixed(1)} µs`;
+  document.getElementById('aoiLbl').textContent = `AoI ${st.aoi_ms.toFixed(1)} / ${st.aoi_budget_ms.toFixed(0)} ms`;
 
   drawRoad(st);
-  drawSeries('jitCanvas', [{data: jitHist, color: '#38bdf8'}], 0, Math.max(500, st.jitter_us.p99 * 1.3), null);
-  drawSeries('cbfCanvas', [
-    {data: cbfHist, color: '#22c55e'},
-    {data: aoiHist, color: '#a78bfa'}
-  ], -5, 70, 0);
+  const yJitMax = Math.max(200, Math.ceil((st.jitter_us.p99 * 1.4) / 100) * 100);
+  drawScope('jitCanvas', [{data: jitHist, color: cssVar('--accent')}], 0, yJitMax, st.jitter_us.p99, cssVar('--detail'), '');
+  drawScope('cbfCanvas', [
+    {data: cbfHist, color: cssVar('--ok')},
+    {data: aoiHist, color: cssVar('--warn')}
+  ], -10, 75, 0, cssVar('--crit'), '');
+}
 
-  if (st.ismr_events !== lastIsmrCount) {
-    lastIsmrCount = st.ismr_events;
-    refreshIsmr();
+const es = new EventSource('/events');
+es.onmessage = (ev) => {
+  const st = JSON.parse(ev.data);
+  lastState = st;
+  if (st.qnx_connected) {
+    jitHist.push(st.jitter_us.last);
+    cbfHist.push(st.h_cbf);
+    aoiHist.push(st.aoi_ms);
+    if (jitHist.length > MAX_PTS) { jitHist.shift(); cbfHist.shift(); aoiHist.shift(); }
+    if (st.ismr_events !== lastIsmrCount) {
+      lastIsmrCount = st.ismr_events;
+      refreshIsmr();
+    }
   }
+  renderAll(st);
 };
+
+/* Keyboard shortcuts for live demos */
+window.addEventListener('keydown', (e) => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if (e.key === '1') sendCmd('FAULT CPU_STRESS');
+  else if (e.key === '2') sendCmd('FAULT SLOW_PERCEPTION');
+  else if (e.key === '3') sendCmd('FAULT BITFLIP');
+  else if (e.key === '4') sendCmd('FAULT KILL_AI');
+  else if (e.key === '0') sendCmd('FAULT CLEAR');
+  else if (e.key.toLowerCase() === 't') toggleTheme();
+});
 </script>
 </body>
 </html>

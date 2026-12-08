@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 460" width="840" height="460">
   <style>
-    .bg { fill: #0d1117; }
-    .title { fill: #f0f6fc; font: 700 15px system-ui, -apple-system, sans-serif; }
-    .sub { fill: #8b949e; font: 400 11.5px system-ui, -apple-system, sans-serif; }
-    .lbl { fill: #c9d1d9; font: 500 12px system-ui, -apple-system, sans-serif; }
-    .val { fill: #f0f6fc; font: 700 11.5px ui-monospace, monospace; }
-    .mut { fill: #8b949e; font: 500 10.5px ui-monospace, monospace; }
+    .bg { fill: #111111; }
+    .title { fill: #e2d9da; font: 700 15px "Segoe UI", ui-sans-serif, system-ui, sans-serif; }
+    .sub { fill: #aaaaaa; font: 400 11.5px "Segoe UI", ui-sans-serif, system-ui, sans-serif; }
+    .lbl { fill: #e2d9da; font: 500 12px "Segoe UI", ui-sans-serif, system-ui, sans-serif; }
+    .val { fill: #e2d9da; font: 700 11.5px "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+    .mut { fill: #aaaaaa; font: 500 10.5px "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
   </style>
   <rect class="bg" width="840" height="460" rx="12"/>
   <text x="24" y="32" class="title">Experiment C (SOTIF &amp; Fault Tolerance): Minimum Headway &amp; Zero-Collision Matrix</text>
@@ -15,77 +15,77 @@
   <text x="335" y="78" class="mut">MINIMUM STOPPING HEADWAY (m)</text>
   <text x="665" y="78" class="mut">PHYSICS / RECOVERY</text>
   <text x="758" y="78" class="mut">VERDICT</text>
-  <line x1="24" y1="84" x2="816" y2="84" stroke="#30363d" stroke-width="1"/>
+  <line x1="24" y1="84" x2="816" y2="84" stroke="#353535" stroke-width="1"/>
   
   <text x="28" y="111" class="lbl">Sc1: Highway Cut-In (Nominal)</text>
-  <rect x="335" y="98" width="265" height="18" fill="#21262d" rx="4"/>
-  <rect x="335" y="98" width="164.4" height="18" fill="#22c55e" rx="4"/>
+  <rect x="335" y="98" width="265" height="18" fill="#232323" rx="2"/>
+  <rect x="335" y="98" width="164.4" height="18" fill="#5d9e78" rx="2"/>
   <text x="506.4" y="111" class="val">2.53 m</text>
   <text x="665" y="111" class="mut">a_max 8.34 m/s²</text>
-  <rect x="752" y="97" width="68" height="19" fill="rgba(34,197,94,0.18)" stroke="#22c55e" stroke-width="0.8" rx="9"/>
-  <text x="786" y="110" fill="#86efac" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">PASS · 0 COLL</text>
+  <rect x="752" y="97" width="68" height="19" fill="rgba(93,158,120,0.14)" stroke="#5d9e78" stroke-width="0.8" rx="2"/>
+  <text x="786" y="110" fill="#5d9e78" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">PASS · 0 COLL</text>
   <text x="28" y="145" class="lbl">Sc2: Wet+Worn Pads (Nominal)</text>
-  <rect x="335" y="132" width="265" height="18" fill="#21262d" rx="4"/>
-  <rect x="335" y="132" width="162.5" height="18" fill="#22c55e" rx="4"/>
+  <rect x="335" y="132" width="265" height="18" fill="#232323" rx="2"/>
+  <rect x="335" y="132" width="162.5" height="18" fill="#5d9e78" rx="2"/>
   <text x="504.5" y="145" class="val">2.50 m</text>
   <text x="665" y="145" class="mut">a_max 2.43 m/s²</text>
-  <rect x="752" y="131" width="68" height="19" fill="rgba(34,197,94,0.18)" stroke="#22c55e" stroke-width="0.8" rx="9"/>
-  <text x="786" y="144" fill="#86efac" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">PASS · 0 COLL</text>
+  <rect x="752" y="131" width="68" height="19" fill="rgba(93,158,120,0.14)" stroke="#5d9e78" stroke-width="0.8" rx="2"/>
+  <text x="786" y="144" fill="#5d9e78" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">PASS · 0 COLL</text>
   <text x="28" y="179" class="lbl">Sc3: Urban Pedestrian (Nominal)</text>
-  <rect x="335" y="166" width="265" height="18" fill="#21262d" rx="4"/>
-  <rect x="335" y="166" width="163.8" height="18" fill="#22c55e" rx="4"/>
+  <rect x="335" y="166" width="265" height="18" fill="#232323" rx="2"/>
+  <rect x="335" y="166" width="163.8" height="18" fill="#5d9e78" rx="2"/>
   <text x="505.8" y="179" class="val">2.52 m</text>
   <text x="665" y="179" class="mut">a_max 7.45 m/s²</text>
-  <rect x="752" y="165" width="68" height="19" fill="rgba(34,197,94,0.18)" stroke="#22c55e" stroke-width="0.8" rx="9"/>
-  <text x="786" y="178" fill="#86efac" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">PASS · 0 COLL</text>
+  <rect x="752" y="165" width="68" height="19" fill="rgba(93,158,120,0.14)" stroke="#5d9e78" stroke-width="0.8" rx="2"/>
+  <text x="786" y="178" fill="#5d9e78" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">PASS · 0 COLL</text>
   <text x="28" y="213" class="lbl">Fault: CPU_STRESS (Sc2 Wet+Worn)</text>
-  <rect x="335" y="200" width="265" height="18" fill="#21262d" rx="4"/>
-  <rect x="335" y="200" width="162.5" height="18" fill="#22c55e" rx="4"/>
+  <rect x="335" y="200" width="265" height="18" fill="#232323" rx="2"/>
+  <rect x="335" y="200" width="162.5" height="18" fill="#5d9e78" rx="2"/>
   <text x="504.5" y="213" class="val">2.50 m</text>
   <text x="665" y="213" class="mut">a_max 2.43 m/s²</text>
-  <rect x="752" y="199" width="68" height="19" fill="rgba(34,197,94,0.18)" stroke="#22c55e" stroke-width="0.8" rx="9"/>
-  <text x="786" y="212" fill="#86efac" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">PASS · 0 COLL</text>
+  <rect x="752" y="199" width="68" height="19" fill="rgba(93,158,120,0.14)" stroke="#5d9e78" stroke-width="0.8" rx="2"/>
+  <text x="786" y="212" fill="#5d9e78" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">PASS · 0 COLL</text>
   <text x="28" y="247" class="lbl">Fault: SLOW_PERCEPTION (Sc1 +210ms)</text>
-  <rect x="335" y="234" width="265" height="18" fill="#21262d" rx="4"/>
-  <rect x="335" y="234" width="163.8" height="18" fill="#22c55e" rx="4"/>
+  <rect x="335" y="234" width="265" height="18" fill="#232323" rx="2"/>
+  <rect x="335" y="234" width="163.8" height="18" fill="#5d9e78" rx="2"/>
   <text x="505.8" y="247" class="val">2.52 m</text>
   <text x="665" y="247" class="mut">a_max 8.34 m/s²</text>
-  <rect x="752" y="233" width="68" height="19" fill="rgba(34,197,94,0.18)" stroke="#22c55e" stroke-width="0.8" rx="9"/>
-  <text x="786" y="246" fill="#86efac" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">PASS · 0 COLL</text>
+  <rect x="752" y="233" width="68" height="19" fill="rgba(93,158,120,0.14)" stroke="#5d9e78" stroke-width="0.8" rx="2"/>
+  <text x="786" y="246" fill="#5d9e78" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">PASS · 0 COLL</text>
   <text x="28" y="281" class="lbl">Fault: BITFLIP Hallucination (Sc3)</text>
-  <rect x="335" y="268" width="265" height="18" fill="#21262d" rx="4"/>
-  <rect x="335" y="268" width="163.8" height="18" fill="#22c55e" rx="4"/>
+  <rect x="335" y="268" width="265" height="18" fill="#232323" rx="2"/>
+  <rect x="335" y="268" width="163.8" height="18" fill="#5d9e78" rx="2"/>
   <text x="505.8" y="281" class="val">2.52 m</text>
   <text x="665" y="281" class="mut">a_max 7.45 m/s²</text>
-  <rect x="752" y="267" width="68" height="19" fill="rgba(34,197,94,0.18)" stroke="#22c55e" stroke-width="0.8" rx="9"/>
-  <text x="786" y="280" fill="#86efac" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">PASS · 0 COLL</text>
+  <rect x="752" y="267" width="68" height="19" fill="rgba(93,158,120,0.14)" stroke="#5d9e78" stroke-width="0.8" rx="2"/>
+  <text x="786" y="280" fill="#5d9e78" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">PASS · 0 COLL</text>
   <text x="28" y="315" class="lbl">Fault: SIGKILL AI Crash (Sc1)</text>
-  <rect x="335" y="302" width="265" height="18" fill="#21262d" rx="4"/>
-  <rect x="335" y="302" width="164.4" height="18" fill="#22c55e" rx="4"/>
+  <rect x="335" y="302" width="265" height="18" fill="#232323" rx="2"/>
+  <rect x="335" y="302" width="164.4" height="18" fill="#5d9e78" rx="2"/>
   <text x="506.4" y="315" class="val">2.53 m</text>
   <text x="665" y="315" class="mut">respawn 0.60ms</text>
-  <rect x="752" y="301" width="68" height="19" fill="rgba(34,197,94,0.18)" stroke="#22c55e" stroke-width="0.8" rx="9"/>
-  <text x="786" y="314" fill="#86efac" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">PASS · 0 COLL</text>
+  <rect x="752" y="301" width="68" height="19" fill="rgba(93,158,120,0.14)" stroke="#5d9e78" stroke-width="0.8" rx="2"/>
+  <text x="786" y="314" fill="#5d9e78" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">PASS · 0 COLL</text>
   <text x="28" y="349" class="lbl">Fault: SLOW_PERCEPTION (Sc2 Wet)</text>
-  <rect x="335" y="336" width="265" height="18" fill="#21262d" rx="4"/>
-  <rect x="335" y="336" width="163.1" height="18" fill="#22c55e" rx="4"/>
+  <rect x="335" y="336" width="265" height="18" fill="#232323" rx="2"/>
+  <rect x="335" y="336" width="163.1" height="18" fill="#5d9e78" rx="2"/>
   <text x="505.1" y="349" class="val">2.51 m</text>
   <text x="665" y="349" class="mut">a_max 2.43 m/s²</text>
-  <rect x="752" y="335" width="68" height="19" fill="rgba(34,197,94,0.18)" stroke="#22c55e" stroke-width="0.8" rx="9"/>
-  <text x="786" y="348" fill="#86efac" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">PASS · 0 COLL</text>
+  <rect x="752" y="335" width="68" height="19" fill="rgba(93,158,120,0.14)" stroke="#5d9e78" stroke-width="0.8" rx="2"/>
+  <text x="786" y="348" fill="#5d9e78" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">PASS · 0 COLL</text>
   <text x="28" y="383" class="lbl">Fault: BITFLIP Hallucination (Sc2)</text>
-  <rect x="335" y="370" width="265" height="18" fill="#21262d" rx="4"/>
-  <rect x="335" y="370" width="162.5" height="18" fill="#22c55e" rx="4"/>
+  <rect x="335" y="370" width="265" height="18" fill="#232323" rx="2"/>
+  <rect x="335" y="370" width="162.5" height="18" fill="#5d9e78" rx="2"/>
   <text x="504.5" y="383" class="val">2.50 m</text>
   <text x="665" y="383" class="mut">a_max 2.43 m/s²</text>
-  <rect x="752" y="369" width="68" height="19" fill="rgba(34,197,94,0.18)" stroke="#22c55e" stroke-width="0.8" rx="9"/>
-  <text x="786" y="382" fill="#86efac" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">PASS · 0 COLL</text>
+  <rect x="752" y="369" width="68" height="19" fill="rgba(93,158,120,0.14)" stroke="#5d9e78" stroke-width="0.8" rx="2"/>
+  <text x="786" y="382" fill="#5d9e78" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">PASS · 0 COLL</text>
   <text x="28" y="417" class="lbl">Fault: SIGKILL AI Crash (Sc2 Wet)</text>
-  <rect x="335" y="404" width="265" height="18" fill="#21262d" rx="4"/>
-  <rect x="335" y="404" width="162.5" height="18" fill="#22c55e" rx="4"/>
+  <rect x="335" y="404" width="265" height="18" fill="#232323" rx="2"/>
+  <rect x="335" y="404" width="162.5" height="18" fill="#5d9e78" rx="2"/>
   <text x="504.5" y="417" class="val">2.50 m</text>
   <text x="665" y="417" class="mut">respawn 0.60ms</text>
-  <rect x="752" y="403" width="68" height="19" fill="rgba(34,197,94,0.18)" stroke="#22c55e" stroke-width="0.8" rx="9"/>
-  <text x="786" y="416" fill="#86efac" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">PASS · 0 COLL</text>
-  <line x1="497.5" y1="90" x2="497.5" y2="442" stroke="#38bdf8" stroke-dasharray="4,3" stroke-width="1.4"/>
+  <rect x="752" y="403" width="68" height="19" fill="rgba(93,158,120,0.14)" stroke="#5d9e78" stroke-width="0.8" rx="2"/>
+  <text x="786" y="416" fill="#5d9e78" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">PASS · 0 COLL</text>
+  <line x1="497.5" y1="90" x2="497.5" y2="442" stroke="#769da0" stroke-dasharray="4,3" stroke-width="1.4"/>
 </svg>

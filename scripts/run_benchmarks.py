@@ -374,13 +374,13 @@ def svg_rtaeval(exp_a: dict) -> str:
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">
   <style>
-    .bg {{ fill: #0d1117; }}
-    .panel {{ fill: #161b22; stroke: #30363d; stroke-width: 1; rx: 10; }}
-    .title {{ fill: #f0f6fc; font: 700 15px system-ui, -apple-system, sans-serif; }}
-    .sub {{ fill: #8b949e; font: 400 11.5px system-ui, -apple-system, sans-serif; }}
-    .lbl {{ fill: #c9d1d9; font: 600 12px system-ui, -apple-system, sans-serif; }}
-    .val {{ fill: #f0f6fc; font: 700 12.5px ui-monospace, monospace; }}
-    .mut {{ fill: #8b949e; font: 500 11px ui-monospace, monospace; }}
+    .bg {{ fill: #111111; }}
+    .panel {{ fill: #1b1b1b; stroke: #353535; stroke-width: 1; rx: 2; }}
+    .title {{ fill: #e2d9da; font: 700 15px "Segoe UI", ui-sans-serif, system-ui, sans-serif; }}
+    .sub {{ fill: #aaaaaa; font: 400 11.5px "Segoe UI", ui-sans-serif, system-ui, sans-serif; }}
+    .lbl {{ fill: #e2d9da; font: 600 12px "Segoe UI", ui-sans-serif, system-ui, sans-serif; }}
+    .val {{ fill: #e2d9da; font: 700 12.5px "SFMono-Regular", Consolas, "Liberation Mono", monospace; }}
+    .mut {{ fill: #aaaaaa; font: 500 11px "SFMono-Regular", Consolas, "Liberation Mono", monospace; }}
   </style>
   <rect class="bg" width="{W}" height="{H}" rx="12"/>
   <text x="24" y="32" class="title">Experiment A (RTAEval): Classical Latching vs Synergistic Reverse-Switching Simplex</text>
@@ -392,36 +392,36 @@ def svg_rtaeval(exp_a: dict) -> str:
 
   <text x="38" y="130" class="lbl">Classical LATCHING Simplex</text>
   <text x="368" y="130" class="val" text-anchor="end">AC Util: {l['ac_utilization_pct']:.1f}%</text>
-  <rect x="38" y="138" width="{bw}" height="28" fill="#21262d" rx="4"/>
-  <rect x="38" y="138" width="{l_ai:.1f}" height="28" fill="#22c55e" rx="4"/>
-  <rect x="{38 + l_ai:.1f}" y="138" width="{l_bl:.1f}" height="28" fill="#f59e0b"/>
-  <rect x="{38 + l_ai + l_bl:.1f}" y="138" width="{l_fs:.1f}" height="28" fill="#ef4444" rx="2"/>
+  <rect x="38" y="138" width="{bw}" height="28" fill="#232323" rx="2"/>
+  <rect x="38" y="138" width="{l_ai:.1f}" height="28" fill="#5d9e78" rx="2"/>
+  <rect x="{38 + l_ai:.1f}" y="138" width="{l_bl:.1f}" height="28" fill="#c99a45"/>
+  <rect x="{38 + l_ai + l_bl:.1f}" y="138" width="{l_fs:.1f}" height="28" fill="#c4534d" rx="2"/>
   <text x="38" y="182" class="mut">AI: {l['stream_ai_nominal_pct']:.1f}% · Blend: {l['stream_guarded_blend_pct']:.1f}% · Failsafe: {l['stream_failsafe_pct']:.1f}% (Permanently Latched)</text>
 
   <text x="38" y="216" class="lbl">SYNERGISTIC Reverse-Switching (Ours)</text>
-  <text x="368" y="216" class="val" text-anchor="end" fill="#38bdf8">AC Util: {s['ac_utilization_pct']:.1f}%</text>
-  <rect x="38" y="224" width="{bw}" height="28" fill="#21262d" rx="4"/>
-  <rect x="38" y="224" width="{s_ai:.1f}" height="28" fill="#22c55e" rx="4"/>
-  <rect x="{38 + s_ai:.1f}" y="224" width="{s_bl:.1f}" height="28" fill="#f59e0b"/>
-  <rect x="{38 + s_ai + s_bl:.1f}" y="224" width="{s_fs:.1f}" height="28" fill="#ef4444" rx="2"/>
+  <text x="368" y="216" class="val" text-anchor="end" fill="#769da0">AC Util: {s['ac_utilization_pct']:.1f}%</text>
+  <rect x="38" y="224" width="{bw}" height="28" fill="#232323" rx="2"/>
+  <rect x="38" y="224" width="{s_ai:.1f}" height="28" fill="#5d9e78" rx="2"/>
+  <rect x="{38 + s_ai:.1f}" y="224" width="{s_bl:.1f}" height="28" fill="#c99a45"/>
+  <rect x="{38 + s_ai + s_bl:.1f}" y="224" width="{s_fs:.1f}" height="28" fill="#c4534d" rx="2"/>
   <text x="38" y="268" class="mut">AI: {s['stream_ai_nominal_pct']:.1f}% · Blend: {s['stream_guarded_blend_pct']:.1f}% · Failsafe: {s['stream_failsafe_pct']:.1f}%</text>
 
   <!-- Legend -->
-  <rect x="38" y="290" width="12" height="12" fill="#22c55e" rx="2"/><text x="56" y="300" class="mut">AI_NOMINAL</text>
-  <rect x="148" y="290" width="12" height="12" fill="#f59e0b" rx="2"/><text x="166" y="300" class="mut">GUARDED_BLEND</text>
-  <rect x="280" y="290" width="12" height="12" fill="#ef4444" rx="2"/><text x="298" y="300" class="mut">FAILSAFE_OVERRIDE</text>
+  <rect x="38" y="290" width="12" height="12" fill="#5d9e78" rx="2"/><text x="56" y="300" class="mut">AI_NOMINAL</text>
+  <rect x="148" y="290" width="12" height="12" fill="#c99a45" rx="2"/><text x="166" y="300" class="mut">GUARDED_BLEND</text>
+  <rect x="280" y="290" width="12" height="12" fill="#c4534d" rx="2"/><text x="298" y="300" class="mut">FAILSAFE_OVERRIDE</text>
 
   <!-- Right Panel: Max Jerk & Recovery -->
   <rect class="panel" x="466" y="68" width="334" height="252"/>
   <text x="484" y="94" class="lbl">Intervention Smoothness (Max Jerk m/s³)</text>
 
-  <line x1="490" y1="255" x2="775" y2="255" stroke="#30363d" stroke-width="1"/>
-  <rect x="525" y="{255 - lj_h:.1f}" width="72" height="{lj_h:.1f}" fill="#ef4444" rx="5"/>
+  <line x1="490" y1="255" x2="775" y2="255" stroke="#353535" stroke-width="1"/>
+  <rect x="525" y="{255 - lj_h:.1f}" width="72" height="{lj_h:.1f}" fill="#c4534d" rx="2"/>
   <text x="561" y="{247 - lj_h:.1f}" class="val" text-anchor="middle">{l['max_jerk_mps3']:.1f}</text>
   <text x="561" y="274" class="mut" text-anchor="middle">LATCHING</text>
   <text x="561" y="290" class="mut" text-anchor="middle">RevSwitch: ∞</text>
 
-  <rect x="655" y="{255 - sj_h:.1f}" width="72" height="{sj_h:.1f}" fill="#38bdf8" rx="5"/>
+  <rect x="655" y="{255 - sj_h:.1f}" width="72" height="{sj_h:.1f}" fill="#769da0" rx="2"/>
   <text x="691" y="{247 - sj_h:.1f}" class="val" text-anchor="middle">{s['max_jerk_mps3']:.1f}</text>
   <text x="691" y="274" class="mut" text-anchor="middle">SYNERGISTIC</text>
   <text x="691" y="290" class="mut" text-anchor="middle">RevSwitch: {rev_lbl}</text>
@@ -452,9 +452,9 @@ def svg_jitter_ffi(exp_b: dict) -> str:
         sh = max(3.0, (sv / ymax) * 155.0)
         x = xs[i]
         bars.append(f'''
-  <rect x="{x}" y="{255 - ih:.1f}" width="38" height="{ih:.1f}" fill="#38bdf8" rx="4"/>
+  <rect x="{x}" y="{255 - ih:.1f}" width="38" height="{ih:.1f}" fill="#769da0" rx="2"/>
   <text x="{x + 19}" y="{248 - ih:.1f}" class="val" text-anchor="middle">{iv:.1f}</text>
-  <rect x="{x + 44}" y="{255 - sh:.1f}" width="38" height="{sh:.1f}" fill="#f59e0b" rx="4"/>
+  <rect x="{x + 44}" y="{255 - sh:.1f}" width="38" height="{sh:.1f}" fill="#c99a45" rx="2"/>
   <text x="{x + 63}" y="{248 - sh:.1f}" class="val" text-anchor="middle">{sv:.1f}</text>
   <text x="{x + 41}" y="274" class="mut" text-anchor="middle">{m}</text>''')
 
@@ -468,21 +468,21 @@ def svg_jitter_ffi(exp_b: dict) -> str:
         sh = max(3.0, (sv / ipc_ymax) * 145.0)
         x = ixs[i]
         ipc_bars.append(f'''
-  <rect x="{x}" y="{255 - ih:.1f}" width="38" height="{ih:.1f}" fill="#22c55e" rx="4"/>
+  <rect x="{x}" y="{255 - ih:.1f}" width="38" height="{ih:.1f}" fill="#5d9e78" rx="2"/>
   <text x="{x + 19}" y="{248 - ih:.1f}" class="val" text-anchor="middle">{iv:.1f}</text>
-  <rect x="{x + 44}" y="{255 - sh:.1f}" width="38" height="{sh:.1f}" fill="#a78bfa" rx="4"/>
+  <rect x="{x + 44}" y="{255 - sh:.1f}" width="38" height="{sh:.1f}" fill="#c4c2aa" rx="2"/>
   <text x="{x + 63}" y="{248 - sh:.1f}" class="val" text-anchor="middle">{sv:.1f}</text>
   <text x="{x + 41}" y="274" class="mut" text-anchor="middle">IPC {m}</text>''')
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">
   <style>
-    .bg {{ fill: #0d1117; }}
-    .panel {{ fill: #161b22; stroke: #30363d; stroke-width: 1; rx: 10; }}
-    .title {{ fill: #f0f6fc; font: 700 15px system-ui, -apple-system, sans-serif; }}
-    .sub {{ fill: #8b949e; font: 400 11.5px system-ui, -apple-system, sans-serif; }}
-    .lbl {{ fill: #c9d1d9; font: 600 12px system-ui, -apple-system, sans-serif; }}
-    .val {{ fill: #f0f6fc; font: 700 11px ui-monospace, monospace; }}
-    .mut {{ fill: #8b949e; font: 500 11px ui-monospace, monospace; }}
+    .bg {{ fill: #111111; }}
+    .panel {{ fill: #1b1b1b; stroke: #353535; stroke-width: 1; rx: 2; }}
+    .title {{ fill: #e2d9da; font: 700 15px "Segoe UI", ui-sans-serif, system-ui, sans-serif; }}
+    .sub {{ fill: #aaaaaa; font: 400 11.5px "Segoe UI", ui-sans-serif, system-ui, sans-serif; }}
+    .lbl {{ fill: #e2d9da; font: 600 12px "Segoe UI", ui-sans-serif, system-ui, sans-serif; }}
+    .val {{ fill: #e2d9da; font: 700 11px "SFMono-Regular", Consolas, "Liberation Mono", monospace; }}
+    .mut {{ fill: #aaaaaa; font: 500 11px "SFMono-Regular", Consolas, "Liberation Mono", monospace; }}
   </style>
   <rect class="bg" width="{W}" height="{H}" rx="12"/>
   <text x="24" y="32" class="title">Experiment B (ISO 26262 FFI): QNX 8.0 SCHED_FIFO Priority Isolation Under AI CPU Stress</text>
@@ -491,18 +491,18 @@ def svg_jitter_ffi(exp_b: dict) -> str:
   <!-- Left Panel: Jitter -->
   <rect class="panel" x="20" y="68" width="445" height="252"/>
   <text x="38" y="92" class="lbl">100 Hz Loop Jitter (µs) — Lower is Better (Deadline = 10,000 µs)</text>
-  <line x1="55" y1="255" x2="440" y2="255" stroke="#30363d" stroke-width="1"/>
+  <line x1="55" y1="255" x2="440" y2="255" stroke="#353535" stroke-width="1"/>
   {"".join(bars)}
-  <rect x="38" y="290" width="12" height="12" fill="#38bdf8" rx="2"/><text x="56" y="300" class="mut">Idle (max {idle['jitter_us']['max']:.1f} µs)</text>
-  <rect x="210" y="290" width="12" height="12" fill="#f59e0b" rx="2"/><text x="228" y="300" class="mut">AI CPU_STRESS (max {stress['jitter_us']['max']:.1f} µs)</text>
+  <rect x="38" y="290" width="12" height="12" fill="#769da0" rx="2"/><text x="56" y="300" class="mut">Idle (max {idle['jitter_us']['max']:.1f} µs)</text>
+  <rect x="210" y="290" width="12" height="12" fill="#c99a45" rx="2"/><text x="228" y="300" class="mut">AI CPU_STRESS (max {stress['jitter_us']['max']:.1f} µs)</text>
 
   <!-- Right Panel: MsgSend IPC -->
   <rect class="panel" x="480" y="68" width="320" height="252"/>
   <text x="498" y="92" class="lbl">Synchronous QNX MsgSend IPC (µs)</text>
-  <line x1="505" y1="255" x2="778" y2="255" stroke="#30363d" stroke-width="1"/>
+  <line x1="505" y1="255" x2="778" y2="255" stroke="#353535" stroke-width="1"/>
   {"".join(ipc_bars)}
-  <rect x="498" y="290" width="12" height="12" fill="#22c55e" rx="2"/><text x="516" y="300" class="mut">Idle</text>
-  <rect x="572" y="290" width="12" height="12" fill="#a78bfa" rx="2"/><text x="590" y="300" class="mut">AI CPU_STRESS</text>
+  <rect x="498" y="290" width="12" height="12" fill="#5d9e78" rx="2"/><text x="516" y="300" class="mut">Idle</text>
+  <rect x="572" y="290" width="12" height="12" fill="#c4c2aa" rx="2"/><text x="590" y="300" class="mut">AI CPU_STRESS</text>
   <text x="498" y="313" class="sub">0 Missed 10 ms Deadlines · 0 Collisions</text>
 </svg>'''
 
@@ -518,29 +518,29 @@ def svg_scenarios(exp_c: list[dict]) -> str:
     for idx, r in enumerate(exp_c):
         y = 95 + idx * row_h
         bw = max(4.0, r["min_d_m"] * scale)
-        col = "#22c55e" if r["collisions"] == 0 else "#ef4444"
+        col = "#5d9e78" if r["collisions"] == 0 else "#c4534d"
         badge = "PASS · 0 COLL" if r["collisions"] == 0 else f"COLL={r['collisions']}"
         extra = f"respawn {r['respawn_ms']:.2f}ms" if r["respawn_ms"] > 0 else f"a_max {r['a_max_eff']:.2f} m/s²"
         rows.append(f'''
   <text x="28" y="{y + 16}" class="lbl">{r['name']}</text>
-  <rect x="335" y="{y + 3}" width="265" height="18" fill="#21262d" rx="4"/>
-  <rect x="335" y="{y + 3}" width="{bw:.1f}" height="18" fill="{col}" rx="4"/>
+  <rect x="335" y="{y + 3}" width="265" height="18" fill="#232323" rx="2"/>
+  <rect x="335" y="{y + 3}" width="{bw:.1f}" height="18" fill="{col}" rx="2"/>
   <text x="{342 + bw:.1f}" y="{y + 16}" class="val">{r['min_d_m']:.2f} m</text>
   <text x="665" y="{y + 16}" class="mut">{extra}</text>
-  <rect x="752" y="{y + 2}" width="68" height="19" fill="rgba(34,197,94,0.18)" stroke="#22c55e" stroke-width="0.8" rx="9"/>
-  <text x="786" y="{y + 15}" fill="#86efac" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">{badge}</text>''')
+  <rect x="752" y="{y + 2}" width="68" height="19" fill="rgba(93,158,120,0.14)" stroke="#5d9e78" stroke-width="0.8" rx="2"/>
+  <text x="786" y="{y + 15}" fill="#5d9e78" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" text-anchor="middle">{badge}</text>''')
 
     # Safe stop threshold line at 2.5 m
     safe_x = 335 + 2.5 * scale
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">
   <style>
-    .bg {{ fill: #0d1117; }}
-    .title {{ fill: #f0f6fc; font: 700 15px system-ui, -apple-system, sans-serif; }}
-    .sub {{ fill: #8b949e; font: 400 11.5px system-ui, -apple-system, sans-serif; }}
-    .lbl {{ fill: #c9d1d9; font: 500 12px system-ui, -apple-system, sans-serif; }}
-    .val {{ fill: #f0f6fc; font: 700 11.5px ui-monospace, monospace; }}
-    .mut {{ fill: #8b949e; font: 500 10.5px ui-monospace, monospace; }}
+    .bg {{ fill: #111111; }}
+    .title {{ fill: #e2d9da; font: 700 15px "Segoe UI", ui-sans-serif, system-ui, sans-serif; }}
+    .sub {{ fill: #aaaaaa; font: 400 11.5px "Segoe UI", ui-sans-serif, system-ui, sans-serif; }}
+    .lbl {{ fill: #e2d9da; font: 500 12px "Segoe UI", ui-sans-serif, system-ui, sans-serif; }}
+    .val {{ fill: #e2d9da; font: 700 11.5px "SFMono-Regular", Consolas, "Liberation Mono", monospace; }}
+    .mut {{ fill: #aaaaaa; font: 500 10.5px "SFMono-Regular", Consolas, "Liberation Mono", monospace; }}
   </style>
   <rect class="bg" width="{W}" height="{H}" rx="12"/>
   <text x="24" y="32" class="title">Experiment C (SOTIF &amp; Fault Tolerance): Minimum Headway &amp; Zero-Collision Matrix</text>
@@ -550,9 +550,9 @@ def svg_scenarios(exp_c: list[dict]) -> str:
   <text x="335" y="78" class="mut">MINIMUM STOPPING HEADWAY (m)</text>
   <text x="665" y="78" class="mut">PHYSICS / RECOVERY</text>
   <text x="758" y="78" class="mut">VERDICT</text>
-  <line x1="24" y1="84" x2="{W - 24}" y2="84" stroke="#30363d" stroke-width="1"/>
+  <line x1="24" y1="84" x2="{W - 24}" y2="84" stroke="#353535" stroke-width="1"/>
   {"".join(rows)}
-  <line x1="{safe_x:.1f}" y1="90" x2="{safe_x:.1f}" y2="{H - 18}" stroke="#38bdf8" stroke-dasharray="4,3" stroke-width="1.4"/>
+  <line x1="{safe_x:.1f}" y1="90" x2="{safe_x:.1f}" y2="{H - 18}" stroke="#769da0" stroke-dasharray="4,3" stroke-width="1.4"/>
 </svg>'''
 
 
