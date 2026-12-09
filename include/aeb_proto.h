@@ -123,6 +123,9 @@ typedef struct {
 
 /* Simple deterministic FNV-1a/CRC-style 32-bit checksum for IPC payload integrity */
 static inline uint32_t aeb_checksum32(const void *data, uint32_t len) {
+    if (data == (const void *)0) {
+        return 0u;
+    }
     const uint8_t *p = (const uint8_t *)data;
     uint32_t h = 2166136261u;
     for (uint32_t i = 0; i < len; i++) {

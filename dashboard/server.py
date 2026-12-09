@@ -202,7 +202,14 @@ def make_handler(bridge: QNXBridge):
         def do_POST(self) -> None:
             path = urlparse(self.path).path
             if path == "/api/cmd":
-                length = int(self.headers.get("Content-Length", "0"))
+                try:
+                    length = int(self.headers.get("Content-Length", "0"))
+                except ValueError:
+                    self._send_bytes(400, b'{"error":"invalid content-length"}', "application/json")
+                    return
+                if length < 0:
+                    self._send_bytes(400, b'{"error":"invalid content-length"}', "application/json")
+                    return
                 body = self.rfile.read(min(length, 4096)).decode("utf-8", "replace")
                 try:
                     req = json.loads(body) if body else {}

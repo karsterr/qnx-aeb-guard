@@ -504,7 +504,7 @@
         <div class="scopes">
           <div>
             <div class="sec-head" style="margin-bottom:6px;">
-              <span class="eyebrow">02 / ClockCycles() Jitter (&mu;s)</span>
+              <span class="eyebrow">02 / ClockCycles() Jitter <span style="text-transform:none">(&mu;s)</span></span>
               <span id="jitMax" class="sec-note">max -- &mu;s</span>
             </div>
             <canvas id="jitCanvas" width="420" height="165"></canvas>
@@ -627,6 +627,10 @@ function toggleTheme() {
   root.setAttribute('data-theme', next);
   document.getElementById('themeBtn').textContent = next === 'dark' ? 'LIGHT' : 'DARK';
   if (lastState) renderAll(lastState);
+}
+
+if (new URLSearchParams(window.location.search).get('theme') === 'light') {
+  toggleTheme();
 }
 
 async function sendCmd(cmd) {

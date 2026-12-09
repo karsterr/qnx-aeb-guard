@@ -23,63 +23,13 @@
 #include <sys/neutrino.h>
 
 #include "aeb_proto.h"
-#include "ai_weights.h"
+#include "aeb_mlp.h"
 
 static volatile sig_atomic_t g_running = 1;
 
 static void handle_sig(int sig) {
     (void)sig;
     g_running = 0;
-}
-
-static float clampf(float x, float lo, float hi) {
-    if (x < lo) return lo;
-    if (x > hi) return hi;
-    return x;
-}
-
-static float sigmoidf(float x) {
-    if (x > 25.0f) return 1.0f;
-    if (x < -25.0f) return 0.0f;
-    return 1.0f / (1.0f + expf(-x));
-}
-
-/* Pure C99 deterministic MLP forward pass + constant-time OOD Z-norm (<5 us) */
-static void mlp_infer(const float raw_in[AI_IN_DIM], float *out_risk, float *out_accel, float *out_ood) {
-    float xn[AI_IN_DIM];
-    float sq_sum = 0.0f;
-    for (int i = 0; i < AI_IN_DIM; i++) {
-        xn[i] = (raw_in[i] - AI_FEAT_MEAN[i]) / AI_FEAT_STD[i];
-        sq_sum += xn[i] * xn[i];
-    }
-    /* Root-mean-square normalized distance from training distribution */
-    *out_ood = sqrtf(sq_sum / (float)AI_IN_DIM);
-
-    float h1[AI_H1_DIM];
-    for (int j = 0; j < AI_H1_DIM; j++) {
-        float acc = AI_B1[j];
-        const float *wrow = &AI_W1[j * AI_IN_DIM];
-        for (int i = 0; i < AI_IN_DIM; i++) acc += wrow[i] * xn[i];
-        h1[j] = (acc > 0.0f) ? acc : 0.0f;
-    }
-
-    float h2[AI_H2_DIM];
-    for (int j = 0; j < AI_H2_DIM; j++) {
-        float acc = AI_B2[j];
-        const float *wrow = &AI_W2[j * AI_H1_DIM];
-        for (int i = 0; i < AI_H1_DIM; i++) acc += wrow[i] * h1[i];
-        h2[j] = (acc > 0.0f) ? acc : 0.0f;
-    }
-
-    float z0 = AI_B3[0];
-    float z1 = AI_B3[1];
-    for (int i = 0; i < AI_H2_DIM; i++) {
-        z0 += AI_W3[0 * AI_H2_DIM + i] * h2[i];
-        z1 += AI_W3[1 * AI_H2_DIM + i] * h2[i];
-    }
-
-    *out_risk = sigmoidf(z0);
-    *out_accel = tanhf(z1) * 10.0f;
 }
 
 /* Intentional low-priority CPU hog to prove QNX SCHED_FIFO FFI isolation */
@@ -126,21 +76,12 @@ int main(void) {
 
     uint64_t seq = 0;
     while (g_running) {
-        float v_rel = state.ego_speed_mps - state.lead_speed_mps;
-        float ttc = (v_rel > 0.2f) ? (state.distance_m / v_rel) : 50.0f;
-        float inv_ttc = clampf(1.0f / fmaxf(ttc, 0.15f), 0.0f, 6.67f);
-
-        float feats[AI_IN_DIM] = {
-            state.distance_m,
-            state.ego_speed_mps,
-            v_rel,
-            state.mu_road,
-            state.eta_pad,
-            inv_ttc
-        };
+        float feats[AI_IN_DIM];
+        aeb_mlp_build_features(state.distance_m, state.ego_speed_mps, state.lead_speed_mps,
+                               state.mu_road, state.eta_pad, feats);
 
         float risk = 0.0f, accel = 0.0f, ood = 0.0f;
-        mlp_infer(feats, &risk, &accel, &ood);
+        aeb_mlp_infer(feats, &risk, &accel, &ood);
 
         uint64_t done_cyc = ClockCycles();
 
@@ -177,6 +118,10 @@ int main(void) {
 
         if (MsgSend(fd, &msg, sizeof(msg), &state, sizeof(state)) == -1) {
             if (errno == EINTR) continue;
+            if (errno == EBADF || errno == ESRCH || errno == ECONNRESET) {
+                close(fd);
+                fd = open(AEB_GUARD_DEV_PATH, O_RDWR);
+            }
             usleep(50000);
             continue;
         }

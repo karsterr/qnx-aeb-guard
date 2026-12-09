@@ -179,7 +179,7 @@ int main(int argc, char **argv) {
 
             /* Physically bound applied deceleration by road/pad physics */
             float a_phys_max = s.mu_road * s.eta_pad * 9.80665f;
-            float a = rep.applied_accel_mps2;
+            float a = isfinite(rep.applied_accel_mps2) ? rep.applied_accel_mps2 : -a_phys_max;
             if (a < -a_phys_max) a = -a_phys_max;
             if (a > 2.5f) a = 2.5f;
 

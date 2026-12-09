@@ -5,14 +5,17 @@
 > **QNX Global Hackathon 2026** — *Automotive & Mobility* Track  
 > Targeting **Best Use of QNX-Specific Tech** & **Best Codelab / Tutorial** (`docs/CODELAB.md`)
 
-[![Platform: QNX 8.0 x86_64](https://img.shields.io/badge/RTOS-QNX%208.0%20x86__64-0ea5e9?style=flat-square)](#why-qnx-80-over-linux)
-[![Language: C99 / GNU11](https://img.shields.io/badge/Core-Pure%20C99%20%2F%20GNU11-22c55e?style=flat-square)](#repository-layout)
-[![Collisions: 0 / 14 Live Trials](https://img.shields.io/badge/Live%20Safety-0%20Collisions%20(14%2F14)-16a34a?style=flat-square)](#live-qnx-80-benchmark-results)
-[![Codelab: Standalone Tutorial](https://img.shields.io/badge/Codelab-docs%2FCODELAB.md-a855f7?style=flat-square)](docs/CODELAB.md)
-[![Demo: YouTube (1:52)](https://img.shields.io/badge/Demo-YouTube%20(1%3A52)-dc2626?style=flat-square)](https://youtu.be/SujrVpIxgfI)
-[![License: MIT](https://img.shields.io/badge/License-MIT-64748b?style=flat-square)](LICENSE)
+[![CI: C99 Safety Tests & Cockpit](https://github.com/karsterr/qnx-aeb-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/karsterr/qnx-aeb-guard/actions/workflows/ci.yml)
+[![Platform: QNX SDP 8.0 (x86_64 & aarch64le)](https://img.shields.io/badge/RTOS-QNX%20SDP%208.0%20(x86__64%20%26%20aarch64le)-285c70?style=flat-square)](#where-to-find-the-qnx-80-connection)
+[![Language: Pure C99 / GNU11](https://img.shields.io/badge/Core-Pure%20C99%20%2F%20GNU11-5d9e78?style=flat-square)](#repository-layout)
+[![Collisions: 0 / 14 Live Trials](https://img.shields.io/badge/Live%20Safety-0%20Collisions%20(14%2F14)-5d9e78?style=flat-square)](#live-qnx-80-benchmark-results)
+[![Codelab: Standalone Tutorial](https://img.shields.io/badge/Codelab-docs%2FCODELAB.md-769da0?style=flat-square)](docs/CODELAB.md)
+[![Demo: YouTube (1:52)](https://img.shields.io/badge/Demo-YouTube%20(1%3A52)-c4534d?style=flat-square)](https://youtu.be/SujrVpIxgfI)
+[![License: MIT](https://img.shields.io/badge/License-MIT-353535?style=flat-square)](LICENSE)
 
-**Demo Video (1080p60, 1:52):** [Watch technical walkthrough on YouTube](https://youtu.be/SujrVpIxgfI)
+- **Demo Video (1080p60, 1:52 — under 3 min):** [https://youtu.be/SujrVpIxgfI](https://youtu.be/SujrVpIxgfI)
+- **Standalone Developer Codelab:** [`docs/CODELAB.md`](docs/CODELAB.md)
+- **QNX Platform & Toolchain:** **QNX SDP 8.0** · Targets: **QEMU-KVM `x86_64`** (live-verified) & **ARM `aarch64le` / Raspberry Pi 5** (0-warning cross-compile verified) · Compiler: **`qcc`** · License: **[MIT](LICENSE)**
 
 ---
 
@@ -71,6 +74,38 @@ flowchart LR
     SRV <--> UI
     NET <-->|"127.0.0.1:9000 & :9001"| BENCH
 ```
+
+---
+
+## Where to Find the QNX 8.0 Connection
+
+Every QNX 8.0 microkernel primitive in **QNX AEB-Guard** is directly inspectable at the exact files and symbols below:
+
+| QNX 8.0 Capability | Exact Source File | Key Symbols & Entry Points |
+|---|---|---|
+| **User-space Resource Manager (`/dev/aeb_guard`, `/dev/aeb_guard_ismr`)** | [`src/aeb_guard.c`](src/aeb_guard.c) | `dispatch_create()`, `iofunc_func_init()`, `iofunc_attr_init()`, `resmgr_attach()`, `io_read_handler()`, `MsgReply()` + `_RESMGR_NOREPLY` |
+| **Synchronous Microkernel IPC (`0x401`..`0x404`)** | [`include/aeb_proto.h`](include/aeb_proto.h), [`src/aeb_guard.c`](src/aeb_guard.c), [`src/ai_perception.c`](src/ai_perception.c), [`src/vehicle_sim.c`](src/vehicle_sim.c), [`src/watchdog_supervisor.c`](src/watchdog_supervisor.c) | `message_attach()`, `ipc_msg_handler()`, `MsgSend()`, `MsgReply()`, `MsgError()`, `aeb_checksum32()` |
+| **Private Channel + Priority-40 Timer Pulses (100 Hz)** | [`src/aeb_guard.c`](src/aeb_guard.c) | `rt_control_thread()`, `ChannelCreate(_NTO_CHF_PRIVATE)`, `ConnectAttach()`, `SIGEV_PULSE_INIT()`, `timer_create()`, `MsgReceivePulse()` |
+| **Preemptive Mixed-Criticality Scheduling (`40f` > `25f` > `8r`)** | [`src/aeb_guard.c`](src/aeb_guard.c), [`src/vehicle_sim.c`](src/vehicle_sim.c), [`src/ai_perception.c`](src/ai_perception.c) | `pthread_attr_setschedpolicy(..., SCHED_FIFO)` (prio 40), `sched_setscheduler(0, SCHED_FIFO, 25)`, `sched_setscheduler(0, SCHED_RR, 8)` |
+| **Hardware-Cycle Timing (Jitter, AoI, IPC, Respawn)** | [`src/aeb_guard.c`](src/aeb_guard.c), [`src/ai_perception.c`](src/ai_perception.c), [`src/watchdog_supervisor.c`](src/watchdog_supervisor.c) | `ClockCycles()`, `SYSPAGE_ENTRY(qtime)->cycles_per_sec` |
+| **MMU Process Isolation & Sub-ms Self-Healing Watchdog** | [`src/watchdog_supervisor.c`](src/watchdog_supervisor.c) | `posix_spawn()`, `waitpid()`, `notify_guard()` (`AEB_MSG_SUPERVISOR`) |
+| **Lock-Free Structured System Logging (`slog2`)** | [`src/aeb_guard.c`](src/aeb_guard.c) | `slog2_register()`, `slog2f()` (`slog2info -b aeb_guard`) |
+| **`io-sock` Networking & Rootless QEMU-KVM Deployment** | [`src/aeb_guard.c`](src/aeb_guard.c), [`Makefile`](Makefile), [`scripts/build-qnx-vm.sh`](scripts/build-qnx-vm.sh), [`scripts/deploy-qnx.sh`](scripts/deploy-qnx.sh) | `-lsocket`, `tcp_telem_thread()` (`:9000`), `tcp_ctrl_thread()` (`:9001`), `qcc -Vgcc_ntox86_64` / `-Vgcc_ntoaarch64le`, `mkqnximage` |
+
+---
+
+## Real-Time Web Safety Workbench Cockpit
+
+Zero-dependency Python 3 stdlib bridge (`dashboard/server.py`) + single-file HTML5 instrumentation workbench (`dashboard/index.html`) streaming live 20 Hz SSE telemetry from QNX 8.0 over `io-sock` (`:9000` / `:9001`):
+
+### Nominal Highway Cut-In (`AI_NOMINAL` — Carbon Paper Dark Theme)
+![Web Safety Workbench — Nominal Highway Cut-In (Dark)](docs/assets/cockpit-dark-nominal.png)
+
+### Active Fault Injection: `SLOW_PERCEPTION` (+210 ms) on Wet Road + Worn Brake Pads (`FAILSAFE_OVERRIDE`)
+![Web Safety Workbench — SlowPerception Fault on Wet + Worn Pads (Dark)](docs/assets/cockpit-dark-fault.png)
+
+### Urban Pedestrian Pop-Out (`GUARDED_BLEND` — Light Paper Theme)
+![Web Safety Workbench — Urban Pedestrian Pop-Out (Light)](docs/assets/cockpit-light.png)
 
 ---
 
@@ -197,9 +232,21 @@ Identical 20-second Highway Cut-In workload injected with 3 consecutive faults (
 - **QNX SDP 8.0** installed (e.g. `~/qnx800/qnxsdp-env.sh`, free non-commercial license available from QNX)
 - Python 3.10+ (stdlib only — zero `pip` dependencies for the cockpit and benchmarks; NumPy optional only if retraining `ml/train_aeb_mlp.py`)
 
-### 1. Build & Boot the QNX 8.0 QEMU-KVM Image
+### 0. Run Host C99 Safety Tests (No QNX SDP Required)
+Verify the shared pure-C99 safety core (`src/aeb_safety_core.c`) and C99 MLP inference (`include/aeb_mlp.h`) across **37 deterministic unit & fault-injection scenarios** with `ASan + UBSan` and `-Wall -Wextra -Werror`:
+```bash
+make test-host
+python3 tests/test_python_smoke.py
+```
+
+### 1. Build & Boot the QNX 8.0 QEMU-KVM Image (or Cross-Compile for ARM `aarch64le`)
 ```bash
 source ~/qnx800/qnxsdp-env.sh
+# Cross-compile for QEMU-KVM x86_64 (default) or Raspberry Pi 5 / ARM aarch64le:
+make ARCH=gcc_ntox86_64
+make clean && make ARCH=gcc_ntoaarch64le
+
+# Build & launch rootless QNX 8.0 x86_64 QEMU-KVM target:
 ./scripts/build-qnx-vm.sh ~/.ssh/id_ed25519.pub
 ./scripts/run-qnx-vm.sh
 ```
@@ -240,14 +287,22 @@ To cleanly shut down the VM:
 
 ```text
 qnx-aeb-guard/
+├── .github/workflows/
+│   └── ci.yml                   # GitHub Actions CI: C99 ASan/UBSan tests + Python/bash checks
 ├── include/
 │   ├── aeb_proto.h              # Shared QNX MsgSend binary structs + FNV-1a checksum
+│   ├── aeb_safety_core.h        # Shared OS-independent C99 CBF + AoI + Synergistic FSM API
+│   ├── aeb_mlp.h                # Shared C99 6-24-12-2 MLP inference + O(1) OOD Z-norm
 │   └── ai_weights.h             # Pure C99 exported 6-24-12-2 MLP weights + OOD stats
 ├── src/
-│   ├── aeb_guard.c              # /dev/aeb_guard + /dev/aeb_guard_ismr resmgr, 100 Hz prio-40 CBF+FSM, io-sock
+│   ├── aeb_safety_core.c        # Pure C99 safety kernel shared by QNX target & host test suite
+│   ├── aeb_guard.c              # /dev/aeb_guard + /dev/aeb_guard_ismr resmgr, 100 Hz prio-40, io-sock
 │   ├── ai_perception.c          # Isolated SCHED_RR prio-8 Edge AI inference + fault hooks
 │   ├── vehicle_sim.c            # Isolated SCHED_FIFO prio-25 100 Hz closed-loop 1D vehicle simulator
 │   └── watchdog_supervisor.c    # waitpid() + posix_spawn() sub-ms AI self-healing supervisor
+├── tests/
+│   ├── test_aeb_safety.c        # 37 deterministic C99 unit & fault-injection tests (ASan/UBSan)
+│   └── test_python_smoke.py     # Zero-dependency dashboard TCP/SSE/REST & SVG XML smoke tests
 ├── ml/
 │   ├── train_aeb_mlp.py         # Physics dataset generator + MLP trainer -> include/ai_weights.h
 │   └── training_metrics.json    # Verified holdout evaluation metrics
@@ -262,8 +317,9 @@ qnx-aeb-guard/
 │   └── run_benchmarks.py        # Automated live QNX 8.0 Exp A/B/C + pure-SVG generator
 ├── docs/
 │   ├── CODELAB.md               # Standalone QNX 8.0 developer tutorial (Best Codelab entry)
+│   ├── assets/                  # Web Safety Workbench cockpit captures (dark nominal/fault & light)
 │   └── benchmarks/              # Live QNX 8.0 results.json, summary.md, and 3 SVG charts
-├── Makefile                     # qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -Wall -Wextra build
+├── Makefile                     # Dual-arch qcc (x86_64 / aarch64le) + host C99 ASan/UBSan test target
 └── LICENSE                      # MIT License
 ```
 

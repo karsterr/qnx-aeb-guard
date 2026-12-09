@@ -25,13 +25,14 @@
 extern char **environ;
 
 static volatile sig_atomic_t g_running = 1;
-static pid_t g_child_pid = -1;
+static volatile sig_atomic_t g_child_pid = -1;
 
 static void handle_sig(int sig) {
     (void)sig;
     g_running = 0;
-    if (g_child_pid > 1) {
-        kill(g_child_pid, SIGTERM);
+    pid_t child = (pid_t)g_child_pid;
+    if (child > 1) {
+        kill(child, SIGTERM);
     }
 }
 
@@ -57,6 +58,7 @@ int main(int argc, char **argv) {
 
     const char *ai_path = (argc > 1) ? argv[1] : "/tmp/ai_perception";
     uint64_t cps = SYSPAGE_ENTRY(qtime)->cycles_per_sec;
+    if (cps == 0u) cps = 1000000000ULL;
     uint32_t restarts = 0;
 
     printf("[watchdog_supervisor] Managing %s (cps=%llu)\n", ai_path, (unsigned long long)cps);
@@ -65,7 +67,6 @@ int main(int argc, char **argv) {
     while (g_running) {
         char *child_argv[] = { (char *)ai_path, NULL };
         pid_t pid = -1;
-        uint64_t t_spawn_start = ClockCycles();
         int rc = posix_spawn(&pid, ai_path, NULL, NULL, child_argv, environ);
         if (rc != 0) {
             fprintf(stderr, "[watchdog_supervisor] posix_spawn(%s) failed: %s\n", ai_path, strerror(rc));
@@ -124,7 +125,6 @@ int main(int argc, char **argv) {
                 }
                 g_child_pid = -1;
             }
-            (void)t_spawn_start;
         }
     }
 

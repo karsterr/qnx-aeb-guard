@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  c99-safety-tests:
+    name: C99 Safety Kernel & MLP Tests (ASan + UBSan)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build and run C99 unit & fault-injection suite
+        run: make test-host
+
+  python-and-scripts:
+    name: Python Cockpit, Benchmarks & Shell Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile-check Python modules
+        run: |
+          python3 -m py_compile \
+            dashboard/server.py \
+            ml/train_aeb_mlp.py \
+            scripts/run_benchmarks.py \
+            tests/test_python_smoke.py
+
+      - name: Run zero-dependency Python smoke tests
+        run: python3 tests/test_python_smoke.py
+
+      - name: Syntax-check QNX deployment & VM scripts
+        run: bash -n scripts/*.sh
